@@ -249,7 +249,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       plusOneMin: '加 1 分',
       plusOneMinAria: '增加 1 分鐘',
       presetMinLabel: (mins) => `${mins} 分鐘`,
-      startTitle: '開始看火提醒',
+      startTitle: '開始煮食提醒',
       startCountdown: (mins) => `🔥 倒數 ${mins} 分鐘`,
       previewLoading: '⏳ 正在載入聲音...',
       previewBtn: '🔊 先聽看看提醒聲音',
