@@ -72,7 +72,7 @@ const scheduleBellNote = (
     osc.type = 'sine';
     osc.frequency.setValueAtTime(note.freq * p.ratio, start);
 
-    const peak = Math.max(0.002, vel * p.weight);
+    const peak = Math.max(0.0005, vel * p.weight);
     const partialEnd = start + note.durationSec * p.decayScale;
     gain.gain.setValueAtTime(0.0001, start);
     gain.gain.linearRampToValueAtTime(peak, start + 0.009);
@@ -87,12 +87,13 @@ const scheduleBellNote = (
 
 export const playThsrDepartureChime = (
   ctx: AudioContext,
-  options?: { gentle?: boolean; repeats?: number }
+  options?: { gentle?: boolean; repeats?: number; volume?: number }
 ): number => {
   const gentle = Boolean(options?.gentle);
   const repeats = options?.repeats ?? 3;
+  const volume = Math.max(0.1, Math.min(1, options?.volume ?? 1));
   const { notes, voiceDelayMs } = buildThsrChimeNotes(repeats);
-  const masterScale = gentle ? 0.72 : 1.0;
+  const masterScale = (gentle ? 0.72 : 1.0) * volume;
 
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';

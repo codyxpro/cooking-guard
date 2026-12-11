@@ -147,6 +147,15 @@ export interface TranslationBundle {
     noCallerBtn: string;
     previewVoiceBtn: string;
     previewingVoiceBtn: string;
+    volumeTitle: string;
+    volumeDesc: string;
+    volumeSliderAria: string;
+    volumePresets: {
+      25: string;
+      50: string;
+      80: string;
+      100: string;
+    };
     presetsSectionTitle: string;
     resetPresetsBtn: string;
     minShort: string;
@@ -406,6 +415,15 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       noCallerBtn: '不稱呼',
       previewVoiceBtn: '🔊 試聽目前提醒聲音（三連提示音＋人聲）',
       previewingVoiceBtn: '⏳ 正在載入試聽語音...',
+      volumeTitle: '🔊 提醒音量控制',
+      volumeDesc: '同時調整提示音與語音提醒大小（最低 10% 確保安全聽見）',
+      volumeSliderAria: '調整提醒音量百分比',
+      volumePresets: {
+        25: '25% 輕柔',
+        50: '50% 適中',
+        80: '80% 宏亮',
+        100: '100% 最大',
+      },
       presetsSectionTitle: '料理情境卡片自訂',
       resetPresetsBtn: '重設預設值',
       minShort: '分',
@@ -673,6 +691,15 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       noCallerBtn: 'None',
       previewVoiceBtn: '🔊 Preview Reminder Sound & Voice',
       previewingVoiceBtn: '⏳ Loading preview audio...',
+      volumeTitle: '🔊 Reminder Volume',
+      volumeDesc: 'Controls both chime and spoken voice loudness (minimum 10% for safety)',
+      volumeSliderAria: 'Adjust reminder volume percentage',
+      volumePresets: {
+        25: '25% Soft',
+        50: '50% Medium',
+        80: '80% Loud',
+        100: '100% Max',
+      },
       presetsSectionTitle: 'Customize Cooking Presets',
       resetPresetsBtn: 'Reset Defaults',
       minShort: 'min',
@@ -941,6 +968,15 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       noCallerBtn: '呼びかけなし',
       previewVoiceBtn: '🔊 チャイムと音声をテスト再生',
       previewingVoiceBtn: '⏳ テスト音声を準備中...',
+      volumeTitle: '🔊 通知音量の調整',
+      volumeDesc: 'チャイムと音声の両方の音量を調整します（安全のため最低 10%）',
+      volumeSliderAria: '通知音量をパーセントで調整',
+      volumePresets: {
+        25: '25% 控えめ',
+        50: '50% 標準',
+        80: '80% 大きめ',
+        100: '100% 最大',
+      },
       presetsSectionTitle: '料理メニューの編集',
       resetPresetsBtn: '初期値に戻す',
       minShort: '分',
@@ -1208,6 +1244,15 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       noCallerBtn: 'Tanpa nama',
       previewVoiceBtn: '🔊 Tes Nada & Suara Sekarang',
       previewingVoiceBtn: '⏳ Memuat suara tes...',
+      volumeTitle: '🔊 Volume Pengingat',
+      volumeDesc: 'Mengatur kenyaringan nada dan suara pengingat (minimal 10% demi keamanan)',
+      volumeSliderAria: 'Atur persentase volume pengingat',
+      volumePresets: {
+        25: '25% Pelan',
+        50: '50% Sedang',
+        80: '80% Keras',
+        100: '100% Maks',
+      },
       presetsSectionTitle: 'Ubah Menu Masakan',
       resetPresetsBtn: 'Reset Bawaan',
       minShort: 'mnt',
@@ -1476,6 +1521,15 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       noCallerBtn: 'Không xưng hô',
       previewVoiceBtn: '🔊 Nghe thử chuông & giọng nói',
       previewingVoiceBtn: '⏳ Đang tải âm thanh thử...',
+      volumeTitle: '🔊 Điều chỉnh âm lượng nhắc',
+      volumeDesc: 'Chỉnh âm lượng cho cả chuông và giọng nói (tối thiểu 10% để đảm bảo an toàn)',
+      volumeSliderAria: 'Chỉnh phần trăm âm lượng nhắc',
+      volumePresets: {
+        25: '25% Nhẹ',
+        50: '50% Vừa',
+        80: '80% Lớn',
+        100: '100% Tối đa',
+      },
       presetsSectionTitle: 'Tùy chỉnh món nấu mặc định',
       resetPresetsBtn: 'Khôi phục mặc định',
       minShort: 'phút',
