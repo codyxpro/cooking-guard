@@ -276,7 +276,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
               disabled={isTestingVoice}
               className="w-full min-h-[50px] px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-amber-900 dark:text-amber-200 text-base font-bold transition-colors disabled:opacity-60"
             >
-              {isTestingVoice ? '⏳ 正在載入試聽語音...' : '🔊 試聽目前提醒聲音（高鐵音＋人聲）'}
+              {isTestingVoice ? '⏳ 正在載入試聽語音...' : '🔊 試聽目前提醒聲音（三連提示音＋人聲）'}
             </button>
 
             {previewVoiceNotice && (

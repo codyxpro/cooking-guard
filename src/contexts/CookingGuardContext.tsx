@@ -1157,7 +1157,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const greeting = resolveGreetingPrefix();
 
       if (parseApiKeys(effectiveApiKey).length === 0) {
-        setVoiceStatusText('🚄 啟用「高鐵啟程三連音＋系統中文語音」守護（免 Key 模式）');
+        setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統中文語音」守護（免 Key 模式）');
         return;
       }
 
@@ -1216,16 +1216,16 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const res = await fetchGeminiVoicePcm(scriptMap, isCancelled, handleClipReady);
         if (isCancelled()) return;
         if (!res.hasApiKey) {
-          setVoiceStatusText('🚄 啟用「高鐵啟程警示音＋系統中文語音」雙重提醒');
+          setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統中文語音」雙重提醒');
           return;
         }
         if (res.pcmByKey.size === 0) {
           const hint = res.lastError ? `（${res.lastError.slice(0, 42)}）` : '';
-          setVoiceStatusText(`🚄 AI 語音暫時連線異常${hint}，已改用「高鐵警示音＋系統語音」雙重防護`);
+          setVoiceStatusText(`🔔 AI 語音暫時連線異常${hint}，已改用「三連提示音＋系統語音」雙重防護`);
         }
       } catch {
         if (!isCancelled()) {
-          setVoiceStatusText('🚄 啟用「高鐵啟程警示音＋系統中文語音」雙重提醒');
+          setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統中文語音」雙重提醒');
         }
       }
     },
@@ -1235,7 +1235,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const handlePreviewVoice = async () => {
     if (isTestingVoice) return;
     setIsTestingVoice(true);
-    setPreviewVoiceNotice('⏳ 正在準備試聽高鐵啟程音與語音...');
+    setPreviewVoiceNotice('⏳ 正在準備試聽三連提示音與語音...');
 
     let previewCtx: AudioContext | null = null;
     try {
@@ -1269,7 +1269,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             void previewCtx.close().catch(() => {});
           }
         }, chimeDelayMs + 950);
-        setPreviewVoiceNotice('🚄🔊 未設定 API Key，已播「高鐵啟程三連音＋系統中文語音」（可在設定填入 Key 啟用真人聲線）');
+        setPreviewVoiceNotice('🔔🔊 未設定 API Key，已播「列車風格三連提示音＋系統中文語音」（可在設定填入 Key 啟用真人聲線）');
         setIsTestingVoice(false);
         return;
       }
@@ -1286,7 +1286,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             void previewCtx.close().catch(() => {});
           }
         }, chimeDelayMs + 950);
-        setPreviewVoiceNotice(`⚠️ AI 語音連線失敗${errHint}，已改播「高鐵警示音＋系統中文語音」`);
+        setPreviewVoiceNotice(`⚠️ AI 語音連線失敗${errHint}，已改播「三連提示音＋系統中文語音」`);
         setIsTestingVoice(false);
         return;
       }
@@ -1307,8 +1307,8 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       source.start(previewCtx.currentTime + chimeDelayMs / 1000);
       setPreviewVoiceNotice(
         res.fromCacheOnly
-          ? `🚄🎙️ 已播高鐵啟程音＋本機快取「${res.voiceLabel}」真人語音！`
-          : `🚄🎙️ 正在試聽高鐵啟程音＋「${res.voiceLabel}」真人語音！`
+          ? `🔔🎙️ 已播三連提示音＋本機快取「${res.voiceLabel}」真人語音！`
+          : `🔔🎙️ 正在試聽三連提示音＋「${res.voiceLabel}」真人語音！`
       );
     } catch {
       if (previewCtx && (previewCtx.state as AudioContextState) !== 'closed') {
@@ -1624,7 +1624,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         enableVoiceDismiss
       );
     } else {
-      setVoiceStatusText('🚄 啟用「高鐵啟程警示音＋系統語音」雙重提醒');
+      setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統語音」雙重提醒');
     }
 
     if (enableVoiceDismiss) {
