@@ -24,9 +24,11 @@ export interface CookingGuardSettings {
 
 const SETTINGS_STORAGE_KEY = 'cooking_guard_settings_v1';
 
-const BUILT_IN_APP_NAMES = new Set(
-  Object.values(TRANSLATIONS).map((bundle) => bundle.defaultAppName)
-);
+const BUILT_IN_APP_NAMES = new Set([
+  ...Object.values(TRANSLATIONS).map((bundle) => bundle.defaultAppName),
+  '煮食看火守護',
+  '看火守護',
+]);
 
 const DEFAULT_SETTINGS: CookingGuardSettings = {
   appName: '',

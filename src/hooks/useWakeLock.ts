@@ -1,6 +1,6 @@
 import { useRef, useCallback, useEffect } from 'react';
 
-export function useWakeLock(appLabel = '煮食看火守護') {
+export function useWakeLock(appLabel = '煮食提醒小幫手') {
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const silentAudioRef = useRef<HTMLAudioElement | null>(null);
   const isActiveRef = useRef(false);

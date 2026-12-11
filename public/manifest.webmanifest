@@ -1,6 +1,6 @@
 {
-  "name": "煮食看火守護",
-  "short_name": "看火守護",
+  "name": "煮食提醒小幫手",
+  "short_name": "煮食提醒小幫手",
   "description": "專為家庭廚房設計的輕量級安全倒數、GPS 離家複測急響、中途溫馨關切與語音聲控解除守護工具",
   "start_url": "/",
   "display": "standalone",
