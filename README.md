@@ -2,6 +2,9 @@
 
 > **繁體中文說明** | **[English Guide](#english-guide)**
 
+🚀 **線上直接使用（Live Demo）**：**https://codyxpro.github.io/cooking-guard/**  
+*(無須安裝，手機或電腦瀏覽器點擊即可直接使用；手機開啟可「加入主畫面」當成 App)*
+
 專為**長輩與居家廚房**設計的輕量化 PWA 看火提醒工具。採用「**長輩極簡大字使用介面**」與「**家屬系統設定介面**」分離設計，支援 **5 國語言介面與語音同步**、動態瓦斯爐開火動畫與約 30% 低亮度省電暗屏。免費開源分享、不須註冊帳號、免後端伺服器，打開手機或電腦瀏覽器即可使用，亦可加入手機主畫面（PWA）單獨運作。
 
 > ⚠️ **居家安全重要提醒（僅作輔助第二道防線）**：瀏覽器在按下電源鍵鎖屏或切換其他 App 時，可能會暫停倒數計時或 GPS 定位；瓦斯安全務必仍以**爐具自動熄火裝置、煙霧／瓦斯偵測器或實體定時器**為主。
@@ -97,6 +100,9 @@ npm run preview # 預覽建置成果
 <a id="english-guide"></a>
 
 # 🔥 Cooking Guard (English Guide)
+
+🚀 **Live Demo (Use Directly in Browser)**: **https://codyxpro.github.io/cooking-guard/**  
+*(No installation required — open on mobile or desktop browser and optionally Add to Home Screen)*
 
 A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed to remind users to check or turn off the stove. It separates the single-screen, large-print daily interface from the family configuration page, supports **5 synchronized languages (UI, voice alerts, and speech recognition)**, features an **animated gas stove**, and offers a **~30% brightness dim mode**. Free, open-source, no account sign-up, and no backend server required.
 
