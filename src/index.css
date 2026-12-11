@@ -38,6 +38,15 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 :where(button, a, select, input, textarea, [role="button"]):focus-visible {
   outline: 2px solid rgb(var(--color-primary));
   outline-offset: 2px;

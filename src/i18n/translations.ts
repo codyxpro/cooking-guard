@@ -83,6 +83,23 @@ export interface TranslationBundle {
     extend5Btn: string;
     dimBtn: string;
     flameActiveLabel: string;
+    guideBtn: string;
+    guideBtnAria: string;
+  };
+  guide: {
+    title: string;
+    subtitle: string;
+    closeAria: string;
+    closeBtn: string;
+    steps: Array<{
+      badge: string;
+      title: string;
+      summary: string;
+      bullets: string[];
+      tip?: string;
+    }>;
+    safetyTitle: string;
+    safetyBody: string;
   };
   dimOverlay: {
     ariaWake: string;
@@ -267,6 +284,78 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       extend5Btn: '⏱️ ＋5 分鐘',
       dimBtn: '🌙 螢幕變暗',
       flameActiveLabel: '開火中',
+      guideBtn: '圖文操作說明',
+      guideBtnAria: '開啟圖文並茂的操作說明',
+    },
+    guide: {
+      title: '圖文操作說明',
+      subtitle: '專為長輩與家人設計，三步驟輕鬆開始看火守護',
+      closeAria: '關閉操作說明',
+      closeBtn: '我知道了，開始使用',
+      steps: [
+        {
+          badge: '圖解 1',
+          title: '三步驟快速開始煮食守護',
+          summary: '首頁只有三大區塊，大按鈕好按不易誤觸：',
+          bullets: [
+            '步驟 1：點選料理項目（煮湯/熱菜、燉煮/滷味、燒開水、煎煮/炒菜）。',
+            '步驟 2：用「減 1 分／加 1 分」或快速分鐘鍵調整時間（1～180 分鐘）。',
+            '步驟 3：按下橘紅色大型「開始煮食提醒」按鈕，馬上啟動瓦斯爐動畫與倒數。',
+          ],
+          tip: '提示：啟動前可先點「🔊 先聽看看提醒聲音」確認手機音量是否夠大聲。',
+        },
+        {
+          badge: '圖解 2',
+          title: '動態瓦斯爐 ＆ 省電護眼暗屏',
+          summary: '倒數開始後會顯示瓦斯爐藍橘爐火動畫與剩餘時間：',
+          bullets: [
+            '自動或手動「🌙 螢幕變暗」會把畫面調暗至約 30% 亮度，不刺眼又省電。',
+            '畫面會自動啟用防休眠，請勿按下手機側邊電源鍵鎖定螢幕，避免瀏覽器暫停計時。',
+            '暗屏期間輕觸螢幕任一處，即可立刻恢復正常亮度操作按鈕。',
+          ],
+        },
+        {
+          badge: '圖解 3',
+          title: '雙重語音提醒 ＆ 開口免動手關火',
+          summary: '煮食時間到或離家過遠時，系統會發出強烈提醒：',
+          bullets: [
+            '先播放清脆三連提示音，接著完整唸出溫馨人聲提醒，播畢才進入下一輪循環。',
+            '關火後請按綠色大按鈕「✅ 我已關閉瓦斯爐（停止提醒）」。',
+            '若雙手濕濕的不方便碰螢幕，可直接說「我關火了」或「解除警報」自動停止。',
+          ],
+        },
+        {
+          badge: '圖解 4',
+          title: 'GPS 離家忘火緊急警報',
+          summary: '防止臨時出門拿包裹或散步卻忘了廚房還在開火：',
+          bullets: [
+            '按下「開始煮食提醒」時，會記錄家中廚房的高精度 GPS 基準點。',
+            '若帶著手機離開超過設定距離（預設 80m，可選 50m / 80m / 150m），經 2.5 秒複測確認非訊號飄移後立即急響警報。',
+          ],
+        },
+        {
+          badge: '圖解 5',
+          title: '⚙️ 家屬設定：5 國語言 ＆ 本機免費 AI 語音',
+          summary: '點擊右上角「⚙️ 設定」由家人一次設定完成，長輩日常免煩惱：',
+          bullets: [
+            '支援 繁中 / English / 日本語 / 印尼語 / 越南語 5 國介面與語音同步切換。',
+            '免 Key 可直接使用瀏覽器系統語音；貼上免費 Google Gemini API Key 即可解鎖 30 款自然真人語音。',
+            'API Key 與所有設定僅儲存於您的手機本機瀏覽器，絕不回傳任何伺服器。',
+          ],
+        },
+        {
+          badge: '圖解 6',
+          title: '📱 加入手機主畫面（像 App 一樣一鍵開啟）',
+          summary: '免去商店下載或註冊帳號，打開瀏覽器即可固定到桌面：',
+          bullets: [
+            'iPhone (Safari)：點擊底部「分享 ↑」圖示 → 選擇「加入主畫面」。',
+            'Android (Chrome)：點擊右上角「⋮」選單 → 選擇「加到主畫面」或「安裝應用程式」。',
+          ],
+        },
+      ],
+      safetyTitle: '⚠️ 居家安全提醒（輔助工具）',
+      safetyBody:
+        '手機鎖屏或系統省電限制可能影響瀏覽器計時與定位。本工具僅作輔助提醒，用火安全仍請務必搭配爐具自動熄火裝置或實體定時器。',
     },
     dimOverlay: {
       ariaWake: '省電暗屏中，點擊螢幕即可喚醒',
@@ -462,6 +551,78 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       extend5Btn: '⏱️ + 5 min',
       dimBtn: '🌙 Dim Screen',
       flameActiveLabel: 'ON',
+      guideBtn: 'User Guide',
+      guideBtnAria: 'Open illustrated user guide',
+    },
+    guide: {
+      title: 'Illustrated User Guide',
+      subtitle: 'Designed for seniors and families — start guarding your stove in 3 easy steps',
+      closeAria: 'Close user guide',
+      closeBtn: 'Got It, Start Using',
+      steps: [
+        {
+          badge: 'Step Guide 1',
+          title: '3 Simple Steps to Start',
+          summary: 'Large, clear buttons keep daily operation mistake-free:',
+          bullets: [
+            'Step 1: Pick a dish preset (Soup/Reheat, Stew/Braise, Boil Water, Pan-Fry).',
+            'Step 2: Adjust minutes using "- 1 min / + 1 min" or preset pills (1–180 min).',
+            'Step 3: Tap the large orange "Start Stove Guard" button to launch the flame countdown.',
+          ],
+          tip: 'Tip: Tap "🔊 Test Reminder Sound" beforehand to verify your phone volume.',
+        },
+        {
+          badge: 'Step Guide 2',
+          title: 'Animated Stove & ~30% Dim Mode',
+          summary: 'While running, an animated gas burner shows cooking is active:',
+          bullets: [
+            'Auto or manual "🌙 Dim Screen" lowers brightness to ~30% to prevent glare and save battery.',
+            'Wake Lock keeps the screen active — do not press the side power button to lock your phone.',
+            'Tap anywhere on the dimmed screen to immediately restore full brightness.',
+          ],
+        },
+        {
+          badge: 'Step Guide 3',
+          title: 'Chime + Voice Alert & Hands-Free Dismiss',
+          summary: 'Alerts repeat clearly until you confirm the stove is off:',
+          bullets: [
+            'Plays a crisp 3-tone chime followed by a full spoken voice reminder without clipping.',
+            'Once the stove is off, tap the green "✅ Stove Is Off" button to stop.',
+            'With wet hands, simply say "Stove off" or "Turn off alarm" to dismiss hands-free.',
+          ],
+        },
+        {
+          badge: 'Step Guide 4',
+          title: 'GPS Leave-Home Emergency Alert',
+          summary: 'Catches forgotten burners if you step outside with your phone:',
+          bullets: [
+            'Records your kitchen GPS location when the guard begins.',
+            'If you move beyond the threshold (default 80m; selectable 50m / 80m / 150m), a 2.5s re-check confirms movement and triggers an urgent alarm.',
+          ],
+        },
+        {
+          badge: 'Step Guide 5',
+          title: '⚙️ Family Settings: 5 Languages & Local AI Voices',
+          summary: 'Tap "⚙️ Settings" at the top right for family configuration:',
+          bullets: [
+            'Syncs UI text, alert speech, and voice commands across 5 languages.',
+            'Works out-of-the-box with system voice, or paste a free Gemini API Key for 30 natural AI voices.',
+            'Your API Key and preferences stay strictly in your browser localStorage — never uploaded.',
+          ],
+        },
+        {
+          badge: 'Step Guide 6',
+          title: '📱 Add to Phone Home Screen (No App Store Needed)',
+          summary: 'Launch directly in full screen like a native app:',
+          bullets: [
+            'iPhone (Safari): Tap Share (↑) at the bottom → "Add to Home Screen".',
+            'Android (Chrome): Tap Menu (⋮) at top right → "Add to Home screen" or "Install app".',
+          ],
+        },
+      ],
+      safetyTitle: '⚠️ Safety Notice (Secondary Aid Only)',
+      safetyBody:
+        'Locking the phone or OS battery savers may pause browser timers/GPS. Always pair this tool with physical stove auto-shutoff hardware or a dedicated kitchen timer.',
     },
     dimOverlay: {
       ariaWake: 'Screen dimmed for battery saving. Tap anywhere to wake.',
@@ -658,6 +819,78 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       extend5Btn: '⏱️ ＋5分延長',
       dimBtn: '🌙 画面を暗くする',
       flameActiveLabel: '加熱中',
+      guideBtn: '使い方ガイド',
+      guideBtnAria: '図解付きの操作ガイドを開く',
+    },
+    guide: {
+      title: '図解・使い方ガイド',
+      subtitle: 'ご高齢の方にもやさしい3ステップのコンロ見守り',
+      closeAria: '使い方ガイドを閉じる',
+      closeBtn: '閉じる・使い始める',
+      steps: [
+        {
+          badge: '図解 1',
+          title: '3ステップでかんたん開始',
+          summary: '大きなボタンで押し間違いを防ぎます：',
+          bullets: [
+            'ステップ 1：料理カード（スープ・煮物・お湯・焼き物）を選びます。',
+            'ステップ 2：「1分減らす／増やす」や時間ボタンで分数を調整（1〜180分）。',
+            'ステップ 3：大きなオレンジの「見守りを開始」を押すとコンロアニメが点灯します。',
+          ],
+          tip: 'ヒント：「🔊 通知音をテスト再生」で事前に音量を確認できます。',
+        },
+        {
+          badge: '図解 2',
+          title: 'コンロ炎アニメ＆約30%節電減光',
+          summary: '見守り中は炎のアニメーションで加熱状態が一目でわかります：',
+          bullets: [
+            '自動または手動の「🌙 画面を暗くする」で約30%のやさしい明るさに節電します。',
+            '画面消灯防止が動作するため、電源ボタンで画面ロックをしないでください。',
+            '暗い画面のどこかをタップするとすぐに元の明るさに戻ります。',
+          ],
+        },
+        {
+          badge: '図解 3',
+          title: 'チャイム＋音声通知＆声で停止',
+          summary: '火を止めるまで分かりやすく繰り返しお知らせします：',
+          bullets: [
+            'チャイムの後に音声を最後まで読み上げてから次の案内へ進みます。',
+            '火を止めたら緑の「✅ 火を止めました（終了）」を押してください。',
+            '手が濡れている時は「火を止めた」「解除」と声に出すだけで停止できます。',
+          ],
+        },
+        {
+          badge: '図解 4',
+          title: 'GPS 外出うっかり検知アラーム',
+          summary: 'コンロをつけたまま外出した時の緊急通知：',
+          bullets: [
+            '開始時にキッチンの GPS 位置を基準として記録します。',
+            '設定距離（標準 80m／50m・150m）以上離れると、2.5秒の再確認後に緊急アラームが鳴ります。',
+          ],
+        },
+        {
+          badge: '図解 5',
+          title: '⚙️ ご家族設定：5言語対応・ローカル安全設計',
+          summary: '右上の「⚙️ 設定」からご家族がまとめて調整できます：',
+          bullets: [
+            '繁中・英語・日本語・インドネシア語・ベトナム語の5言語を画面と音声で同期切替。',
+            '無料の Gemini API Key を入力すると30種類の自然な AI 音声が利用可能（未入力でも動作）。',
+            'API Key や設定は端末のブラウザ内のみに保存され、外部サーバーへ送信されません。',
+          ],
+        },
+        {
+          badge: '図解 6',
+          title: '📱 スマホのホーム画面に追加（アプリ不要）',
+          summary: 'ブラウザから1タップで開けるように登録できます：',
+          bullets: [
+            'iPhone (Safari)：下部の共有ボタン（↑）→「ホーム画面に追加」。',
+            'Android (Chrome)：右上のメニュー（⋮）→「ホーム画面に追加」または「アプリをインストール」。',
+          ],
+        },
+      ],
+      safetyTitle: '⚠️ 安全上のご注意（補助ツール）',
+      safetyBody:
+        '画面ロックや省電力機能によりタイマーやGPSが停止する場合があります。必ずコンロの安全装置や市販のキッチンタイマーと併用してください。',
     },
     dimOverlay: {
       ariaWake: '節電暗転中です。画面をタップすると元に戻ります',
@@ -853,6 +1086,78 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       extend5Btn: '⏱️ + 5 menit',
       dimBtn: '🌙 Redupkan Layar',
       flameActiveLabel: 'NYALA',
+      guideBtn: 'Panduan Bergambar',
+      guideBtnAria: 'Buka panduan penggunaan bergambar',
+    },
+    guide: {
+      title: 'Panduan Penggunaan Bergambar',
+      subtitle: 'Dirancang ramah lansia & keluarga — jaga kompor dalam 3 langkah mudah',
+      closeAria: 'Tutup panduan',
+      closeBtn: 'Mengerti, Mulai Gunakan',
+      steps: [
+        {
+          badge: 'Panduan 1',
+          title: '3 Langkah Mudah Memulai',
+          summary: 'Tombol besar agar mudah ditekan tanpa salah sentuh:',
+          bullets: [
+            'Langkah 1: Pilih jenis masakan (Sup/Panaskan, Semur, Masak Air, Goreng/Tumis).',
+            'Langkah 2: Atur waktu dengan "- 1 mnt / + 1 mnt" atau tombol cepat (1–180 menit).',
+            'Langkah 3: Tekan tombol oranye besar "Mulai Jaga Kompor" untuk menyalakan animasi api.',
+          ],
+          tip: 'Tips: Tekan "🔊 Tes Suara Pengingat" untuk memastikan volume ponsel terdengar jelas.',
+        },
+        {
+          badge: 'Panduan 2',
+          title: 'Animasi Api Kompor & Layar Redup ~30%',
+          summary: 'Saat aktif, animasi api kompor menandakan masakan sedang dijaga:',
+          bullets: [
+            'Mode "🌙 Redupkan Layar" otomatis menurunkan kecerahan ke ~30% agar hemat baterai.',
+            'Jangan tekan tombol daya untuk mengunci layar agar timer & GPS tetap berjalan.',
+            'Ketuk layar di mana saja untuk mengembalikan kecerahan penuh.',
+          ],
+        },
+        {
+          badge: 'Panduan 3',
+          title: 'Nada + Suara Pengingat & Matikan Pakai Suara',
+          summary: 'Alarm berbunyi berulang hingga Anda konfirmasi kompor mati:',
+          bullets: [
+            'Memainkan nada bel lalu membacakan pesan suara secara penuh tanpa terpotong.',
+            'Setelah mematikan kompor, tekan tombol hijau "✅ Kompor Sudah Mati".',
+            'Saat tangan basah, cukup ucapkan "Kompor mati" atau "Matikan alarm" untuk menghentikan.',
+          ],
+        },
+        {
+          badge: 'Panduan 4',
+          title: 'Alarm GPS Saat Keluar Rumah',
+          summary: 'Mencegah lupa mematikan kompor saat keluar membawa ponsel:',
+          bullets: [
+            'Mencatat titik GPS dapur saat penjagaan dimulai.',
+            'Jika menjauh melebihi jarak (standar 80m, opsi 50m/150m), sistem memverifikasi ulang 2,5 detik lalu membunyikan alarm darurat.',
+          ],
+        },
+        {
+          badge: 'Panduan 5',
+          title: '⚙️ Pengaturan Keluarga: 5 Bahasa & Privasi Lokal',
+          summary: 'Ketuk "⚙️ Pengaturan" di kanan atas untuk setelan lengkap:',
+          bullets: [
+            'Mendukung 5 bahasa (Tionghoa, Inggris, Jepang, Indonesia, Vietnam) secara sinkron.',
+            'Bisa langsung memakai suara sistem, atau tempel Gemini API Key gratis untuk 30 suara AI alami.',
+            'API Key & preferensi hanya disimpan di browser lokal Anda, tidak pernah dikirim ke server.',
+          ],
+        },
+        {
+          badge: 'Panduan 6',
+          title: '📱 Tambah ke Layar Utama HP (Tanpa Unduh App)',
+          summary: 'Buka satu ketukan seperti aplikasi asli:',
+          bullets: [
+            'iPhone (Safari): Ketuk ikon Bagikan (↑) → "Tambah ke Layar Utama".',
+            'Android (Chrome): Ketuk menu (⋮) → "Tambahkan ke layar utama" atau "Instal aplikasi".',
+          ],
+        },
+      ],
+      safetyTitle: '⚠️ Peringatan Keamanan (Alat Bantu)',
+      safetyBody:
+        'Mengunci layar atau penghemat baterai ponsel dapat menghentikan timer/GPS browser. Tetap gunakan pengaman kompor fisik atau timer dapur.',
     },
     dimOverlay: {
       ariaWake: 'Layar diredupkan untuk hemat baterai. Ketuk di mana saja untuk menyalakan.',
@@ -1049,6 +1354,78 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       extend5Btn: '⏱️ + 5 phút',
       dimBtn: '🌙 Giảm sáng màn hình',
       flameActiveLabel: 'ĐANG BẬT',
+      guideBtn: 'Hướng dẫn bằng hình',
+      guideBtnAria: 'Mở hướng dẫn sử dụng có hình minh họa',
+    },
+    guide: {
+      title: 'Hướng Dẫn Sử Dụng Chi Tiết',
+      subtitle: 'Thiết kế thân thiện cho người lớn tuổi & gia đình với 3 bước đơn giản',
+      closeAria: 'Đóng hướng dẫn',
+      closeBtn: 'Đã hiểu, Bắt đầu dùng',
+      steps: [
+        {
+          badge: 'Hình 1',
+          title: '3 Bước Bắt Đầu Trông Bếp',
+          summary: 'Nút bấm lớn rõ ràng, tránh chạm nhầm:',
+          bullets: [
+            'Bước 1: Chọn món đang nấu (Nấu canh, Kho/Ninh, Đun nước sôi, Chiên/Xào).',
+            'Bước 2: Chỉnh phút bằng nút "- 1 phút / + 1 phút" hoặc nút chọn nhanh (1–180 phút).',
+            'Bước 3: Bấm nút cam lớn "Bắt đầu trông bếp" để bật hoạt ảnh ngọn lửa và đếm ngược.',
+          ],
+          tip: 'Mẹo: Bấm "🔊 Nghe thử âm báo" trước để kiểm tra âm lượng điện thoại.',
+        },
+        {
+          badge: 'Hình 2',
+          title: 'Ngọn Lửa Bếp Ga & Giảm Sáng ~30%',
+          summary: 'Khi đang đếm ngược, bếp lửa hiển thị trực quan trạng thái đun nấu:',
+          bullets: [
+            'Chế độ "🌙 Giảm sáng màn hình" hạ độ sáng còn ~30% giúp dịu mắt và tiết kiệm pin.',
+            'Vui lòng không bấm nút nguồn khóa màn hình để trình duyệt không tạm dừng hẹn giờ.',
+            'Chạm nhẹ vào bất kỳ đâu trên màn hình tối để bật sáng trở lại ngay lập tức.',
+          ],
+        },
+        {
+          badge: 'Hình 3',
+          title: 'Chuông + Giọng Nói & Tắt Bằng Lời Nói',
+          summary: 'Hệ thống nhắc liên tục đến khi bạn xác nhận đã tắt bếp:',
+          bullets: [
+            'Phát chuông 3 âm rồi đọc trọn vẹn lời nhắc trước khi lặp lại chu kỳ mới.',
+            'Khi đã tắt bếp, bấm nút xanh "✅ Đã tắt bếp (Dừng báo)".',
+            'Nếu tay đang ướt, hãy nói trực tiếp "Đã tắt bếp" hoặc "Tắt báo" để dừng tự động.',
+          ],
+        },
+        {
+          badge: 'Hình 4',
+          title: 'Cảnh Báo GPS Khi Đi Khỏi Nhà',
+          summary: 'Tránh trường hợp ra khỏi nhà mà quên bếp vẫn đang bật:',
+          bullets: [
+            'Lưu tọa độ GPS tại bếp khi bạn nhấn bắt đầu trông bếp.',
+            'Nếu mang điện thoại đi xa hơn mức cài đặt (mặc định 80m; chọn 50m/150m), máy sẽ kiểm tra lại sau 2,5 giây rồi phát báo động khẩn cấp.',
+          ],
+        },
+        {
+          badge: 'Hình 5',
+          title: '⚙️ Cài Đặt Gia Đình: 5 Ngôn Ngữ & Bảo Mật Cục Bộ',
+          summary: 'Bấm "⚙️ Cài đặt" ở góc trên bên phải để người thân tùy chỉnh:',
+          bullets: [
+            'Hỗ trợ đồng bộ 5 ngôn ngữ: Tiếng Trung, Anh, Nhật, Indonesia và Tiếng Việt.',
+            'Dùng ngay giọng hệ thống hoặc dán Gemini API Key miễn phí để mở 30 giọng AI tự nhiên.',
+            'API Key và cài đặt chỉ lưu cục bộ trên trình duyệt của bạn, tuyệt đối không gửi lên máy chủ.',
+          ],
+        },
+        {
+          badge: 'Hình 6',
+          title: '📱 Thêm Vào Màn Hình Chính Điện Thoại',
+          summary: 'Mở nhanh một chạm như ứng dụng mà không cần tải qua App Store:',
+          bullets: [
+            'iPhone (Safari): Bấm biểu tượng Chia sẻ (↑) → "Thêm vào MH chính".',
+            'Android (Chrome): Bấm menu (⋮) → "Thêm vào Màn hình chính" hoặc "Cài đặt ứng dụng".',
+          ],
+        },
+      ],
+      safetyTitle: '⚠️ Lưu Ý An Toàn (Công Cụ Hỗ Trợ)',
+      safetyBody:
+        'Khóa màn hình hoặc chế độ tiết kiệm pin có thể tạm dừng bộ đếm/GPS. Luôn kết hợp thiết bị tự ngắt ga hoặc đồng hồ hẹn giờ vật lý.',
     },
     dimOverlay: {
       ariaWake: 'Màn hình đang giảm sáng tiết kiệm pin. Chạm bất kỳ đâu để sáng lại.',

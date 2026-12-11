@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { APP_VERSION } from '../constants/version';
 import { useSettings } from '../contexts/SettingsContext';
 import {
   formatCountdown,
@@ -8,10 +9,12 @@ import { parseApiKeys } from '../utils/liveHelpers';
 import { findVoiceOption } from '../utils/voices';
 import CookingFlameAnimation from './CookingFlameAnimation';
 import SettingsView from './SettingsView';
+import UserGuideDialog from './UserGuideDialog';
 
 const CookingGuardView: React.FC = () => {
   const { settings, effectiveApiKey, t, displayAppName } = useSettings();
   const [viewMode, setViewMode] = useState<'use' | 'settings'>('use');
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const {
     taskPresets,
@@ -65,12 +68,12 @@ const CookingGuardView: React.FC = () => {
 
   return (
     <div
-      className={`flex flex-col h-full min-h-0 w-full max-w-2xl sm:max-w-3xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2.5 sm:gap-4 animate-fade-in ${
+      className={`flex flex-col h-full min-h-0 w-full max-w-2xl sm:max-w-3xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.6rem,env(safe-area-inset-bottom))] gap-2 sm:gap-3 animate-fade-in ${
         isDimmed ? 'invisible pointer-events-none' : ''
       }`}
     >
       {/* Always-Visible Pinned Top Header */}
-      <header className="shrink-0 flex items-center justify-between gap-2 pb-2 sm:pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <header className="shrink-0 flex items-center justify-between gap-2 pb-2 sm:pb-2.5 border-b border-zinc-200/80 dark:border-zinc-800/80">
         <h1
           className={`font-extrabold text-content tracking-tight flex items-center gap-2 min-w-0 truncate ${
             isXLarge ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-3xl'
@@ -108,9 +111,9 @@ const CookingGuardView: React.FC = () => {
 
         {!isRunning ? (
           /* Single-Screen Balanced 3-Card Elder-Friendly Home Layout */
-          <div className="flex-1 min-h-0 flex flex-col justify-evenly sm:justify-center gap-2.5 sm:gap-3">
+          <div className="flex-1 min-h-0 flex flex-col justify-evenly sm:justify-center gap-2 sm:gap-2.5">
             {/* Step 1: Cooking Task Cards */}
-            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2 sm:space-y-2.5">
+            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 shadow-md space-y-2">
               <h2
                 className={`font-bold text-content flex items-center gap-2 ${
                   isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
@@ -134,7 +137,7 @@ const CookingGuardView: React.FC = () => {
                         savePreferredMinutes(task.defaultMinutes);
                       }}
                       aria-pressed={active}
-                      className={`min-h-[66px] sm:min-h-[76px] px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl border-2 text-left transition-all flex items-center gap-2.5 sm:gap-3.5 ${
+                      className={`min-h-[66px] sm:min-h-[72px] px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl border-2 text-left transition-all flex items-center gap-2.5 sm:gap-3.5 ${
                         active
                           ? 'bg-amber-500/20 border-amber-500 text-content shadow-sm'
                           : 'bg-background/70 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50'
@@ -166,7 +169,7 @@ const CookingGuardView: React.FC = () => {
             </section>
 
             {/* Step 2: Unambiguous Stepper & Presets */}
-            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2 sm:space-y-2.5">
+            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 shadow-md space-y-2">
               <h2
                 className={`font-bold text-content flex items-center gap-2 ${
                   isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
@@ -184,7 +187,7 @@ const CookingGuardView: React.FC = () => {
                   onClick={() => adjustMinutes(-1)}
                   disabled={targetMinutes <= 1}
                   aria-label={t.home.minusOneMinAria}
-                  className={`min-h-[52px] sm:min-h-[62px] px-4 sm:px-7 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
+                  className={`min-h-[52px] sm:min-h-[58px] px-4 sm:px-7 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
                     isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
                   }`}
                 >
@@ -206,7 +209,7 @@ const CookingGuardView: React.FC = () => {
                   onClick={() => adjustMinutes(1)}
                   disabled={targetMinutes >= 180}
                   aria-label={t.home.plusOneMinAria}
-                  className={`min-h-[52px] sm:min-h-[62px] px-4 sm:px-7 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
+                  className={`min-h-[52px] sm:min-h-[58px] px-4 sm:px-7 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
                     isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
                   }`}
                 >
@@ -220,7 +223,7 @@ const CookingGuardView: React.FC = () => {
                     key={mins}
                     type="button"
                     onClick={() => savePreferredMinutes(mins)}
-                    className={`min-h-[48px] sm:min-h-[56px] py-2 rounded-xl border-2 font-bold transition-all whitespace-nowrap ${
+                    className={`min-h-[48px] sm:min-h-[52px] py-2 rounded-xl border-2 font-bold transition-all whitespace-nowrap ${
                       isXLarge ? 'text-base sm:text-xl' : 'text-sm sm:text-lg'
                     } ${
                       targetMinutes === mins
@@ -235,7 +238,7 @@ const CookingGuardView: React.FC = () => {
             </section>
 
             {/* Step 3: Balanced Card Container for Start & Preview Actions */}
-            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2.5">
+            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 shadow-md space-y-2">
               {previewVoiceNotice && (
                 <div
                   role="status"
@@ -248,7 +251,7 @@ const CookingGuardView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStartGuard}
-                className="w-full min-h-[116px] sm:min-h-[130px] py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/35 border border-amber-400/35 transition-all active:scale-[0.99] flex items-center justify-center gap-4 sm:gap-6"
+                className="w-full min-h-[112px] sm:min-h-[120px] py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/35 border border-amber-400/35 transition-all active:scale-[0.99] flex items-center justify-center gap-4 sm:gap-6"
               >
                 <div className="shrink-0 bg-zinc-950/60 border border-white/15 rounded-2xl px-2.5 py-1.5 shadow-inner">
                   <CookingFlameAnimation size="sm" showStatusText={false} />
@@ -267,7 +270,7 @@ const CookingGuardView: React.FC = () => {
                 type="button"
                 onClick={handlePreviewVoice}
                 disabled={isTestingVoice}
-                className={`w-full min-h-[54px] sm:min-h-[62px] py-2.5 px-4 rounded-xl sm:rounded-2xl bg-background/85 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50 text-content font-bold transition-colors flex flex-wrap items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
+                className={`w-full min-h-[52px] sm:min-h-[56px] py-2 px-4 rounded-xl sm:rounded-2xl bg-background/85 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50 text-content font-bold transition-colors flex flex-wrap items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
                   isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                 }`}
               >
@@ -395,6 +398,27 @@ const CookingGuardView: React.FC = () => {
           </div>
         )}
       </div>
+
+      {!isRunning && (
+        <footer className="shrink-0 flex items-center justify-between gap-2 pt-1.5 sm:pt-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-surface/90 border border-zinc-300/80 dark:border-zinc-700/80 text-xs sm:text-sm font-mono font-bold text-zinc-600 dark:text-zinc-300">
+            {APP_VERSION}
+          </span>
+          <button
+            type="button"
+            onClick={() => setIsGuideOpen(true)}
+            aria-label={t.home.guideBtnAria}
+            className={`min-h-[40px] sm:min-h-[44px] px-3.5 sm:px-4 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-content font-bold transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap ${
+              isXLarge ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
+            }`}
+          >
+            <span aria-hidden="true">📖</span>
+            <span>{t.home.guideBtn}</span>
+          </button>
+        </footer>
+      )}
+
+      <UserGuideDialog open={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </div>
   );
 };
