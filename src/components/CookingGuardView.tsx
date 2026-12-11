@@ -10,7 +10,7 @@ import CookingFlameAnimation from './CookingFlameAnimation';
 import SettingsView from './SettingsView';
 
 const CookingGuardView: React.FC = () => {
-  const { settings, effectiveApiKey } = useSettings();
+  const { settings, effectiveApiKey, t, displayAppName } = useSettings();
   const [viewMode, setViewMode] = useState<'use' | 'settings'>('use');
 
   const {
@@ -52,7 +52,7 @@ const CookingGuardView: React.FC = () => {
   const activeVoiceOption = findVoiceOption(selectedVoiceName);
   const voiceSummary = hasApiKey
     ? activeVoiceOption?.label || selectedVoiceName
-    : '系統語音';
+    : t.home.voiceSystemTag;
 
   const totalPlannedSeconds = Math.max(60, targetMinutes * 60);
   const progressPercent = isRunning
@@ -77,18 +77,18 @@ const CookingGuardView: React.FC = () => {
           }`}
         >
           <span aria-hidden="true" className="shrink-0">🔥</span>
-          <span className="truncate">{settings.appName || '煮食看火守護'}</span>
+          <span className="truncate">{displayAppName}</span>
         </h1>
 
         {!isRunning && (
           <button
             type="button"
             onClick={() => setViewMode('settings')}
-            aria-label="開啟家屬與系統設定"
+            aria-label={t.home.settingsBtnAria}
             className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-sm sm:text-base font-bold text-content transition-colors flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
           >
             <span aria-hidden="true">⚙️</span>
-            <span>設定</span>
+            <span>{t.home.settingsBtn}</span>
           </button>
         )}
       </header>
@@ -120,7 +120,7 @@ const CookingGuardView: React.FC = () => {
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-extrabold shrink-0">
                     1
                   </span>
-                  <span>請問現在要煮什麼？</span>
+                  <span>{t.home.step1Title}</span>
                 </h2>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -157,7 +157,7 @@ const CookingGuardView: React.FC = () => {
                               active ? 'text-amber-700 dark:text-amber-300' : 'text-zinc-500 dark:text-zinc-400'
                             } ${isXLarge ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'}`}
                           >
-                            {active ? `✓ ${task.defaultMinutes} 分鐘` : `${task.defaultMinutes} 分鐘`}
+                            {active ? t.home.selectedBadge(task.defaultMinutes) : t.home.presetMinLabel(task.defaultMinutes)}
                           </p>
                         </div>
                       </button>
@@ -176,7 +176,7 @@ const CookingGuardView: React.FC = () => {
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-extrabold shrink-0">
                     2
                   </span>
-                  <span>調整煮食的時間</span>
+                  <span>{t.home.step2Title}</span>
                 </h2>
 
                 <div className="flex items-center justify-between gap-2 bg-background/60 border border-zinc-200 dark:border-zinc-800 rounded-xl sm:rounded-2xl p-1.5 sm:p-2">
@@ -184,12 +184,12 @@ const CookingGuardView: React.FC = () => {
                     type="button"
                     onClick={() => adjustMinutes(-1)}
                     disabled={targetMinutes <= 1}
-                    aria-label="減少 1 分鐘"
+                    aria-label={t.home.minusOneMinAria}
                     className={`min-h-[48px] px-3.5 sm:px-5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
                       isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                     }`}
                   >
-                    減 1 分
+                    {t.home.minusOneMin}
                   </button>
 
                   <div
@@ -199,19 +199,19 @@ const CookingGuardView: React.FC = () => {
                     }`}
                   >
                     {targetMinutes}{' '}
-                    <span className="text-base sm:text-xl font-sans font-bold">分鐘</span>
+                    <span className="text-base sm:text-xl font-sans font-bold">{t.home.minutesUnit}</span>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => adjustMinutes(1)}
                     disabled={targetMinutes >= 180}
-                    aria-label="增加 1 分鐘"
+                    aria-label={t.home.plusOneMinAria}
                     className={`min-h-[48px] px-3.5 sm:px-5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
                       isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                     }`}
                   >
-                    加 1 分
+                    {t.home.plusOneMin}
                   </button>
                 </div>
 
@@ -229,7 +229,7 @@ const CookingGuardView: React.FC = () => {
                           : 'bg-background/60 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
                       }`}
                     >
-                      {mins} 分鐘
+                      {t.home.presetMinLabel(mins)}
                     </button>
                   ))}
                 </div>
@@ -256,11 +256,11 @@ const CookingGuardView: React.FC = () => {
                   <CookingFlameAnimation size="sm" showStatusText={false} />
                 </div>
                 <div className="text-left min-w-0">
-                  <div className={isXLarge ? 'text-2xl sm:text-3xl leading-tight' : 'text-2xl sm:text-3xl leading-tight'}>
-                    開始看火提醒
+                  <div className="text-2xl sm:text-3xl leading-tight">
+                    {t.home.startTitle}
                   </div>
                   <div className={`mt-1 text-amber-100 font-bold ${isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`}>
-                    🔥 倒數 {targetMinutes} 分鐘
+                    {t.home.startCountdown(targetMinutes)}
                   </div>
                 </div>
               </button>
@@ -269,18 +269,20 @@ const CookingGuardView: React.FC = () => {
                 type="button"
                 onClick={handlePreviewVoice}
                 disabled={isTestingVoice}
-                className={`w-full min-h-[52px] py-2.5 px-3 rounded-2xl bg-surface/95 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 text-content font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
+                className={`w-full min-h-[52px] py-2.5 px-3 rounded-2xl bg-surface/95 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 text-content font-bold transition-colors flex flex-wrap items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
                   isXLarge ? 'text-lg' : 'text-base'
                 }`}
               >
-                <span>{isTestingVoice ? '⏳ 正在載入聲音...' : '🔊 先聽看看提醒聲音'}</span>
+                <span>{isTestingVoice ? t.home.previewLoading : t.home.previewBtn}</span>
                 <span className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400">
-                  （{voiceSummary}）
+                  ({voiceSummary})
                 </span>
               </button>
 
               <p className="text-center text-xs sm:text-sm text-amber-900 dark:text-amber-200/85 leading-snug px-1">
-                💡 開始後請<strong>勿按電源鍵鎖屏</strong>（螢幕會自動暗屏省電）
+                {t.home.keepScreenTipPrefix}
+                <strong>{t.home.keepScreenTipStrong}</strong>
+                {t.home.keepScreenTipSuffix}
               </p>
             </section>
           </div>
@@ -295,21 +297,21 @@ const CookingGuardView: React.FC = () => {
                   }`}
                 >
                   <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" aria-hidden="true" />
-                  {activeTask.icon} {activeTask.label}・看火中
+                  {t.home.runningBadge(activeTask.icon, activeTask.label)}
                 </span>
                 <span
                   className={`font-mono font-bold text-zinc-600 dark:text-zinc-300 ${
                     isXLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
                   }`}
                 >
-                  已開火 {formatCountdown(elapsedSeconds)}
+                  {t.home.elapsedLabel(formatCountdown(elapsedSeconds))}
                 </span>
               </div>
 
               <div className="text-center space-y-2">
                 <CookingFlameAnimation size={isXLarge ? 'lg' : 'md'} />
                 <p className={`text-zinc-600 dark:text-zinc-300 font-semibold ${isXLarge ? 'text-lg' : 'text-base'}`}>
-                  距離提醒還有
+                  {t.home.remainingLabel}
                 </p>
                 <div
                   className={`font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums tracking-wider ${
@@ -343,7 +345,7 @@ const CookingGuardView: React.FC = () => {
                         onClick={handleToggleVoiceWhileRunning}
                         className="min-h-[38px] px-3 py-1 rounded-lg bg-background/85 border border-emerald-500/45 text-xs sm:text-sm font-bold shrink-0 hover:bg-emerald-500/20 transition-colors"
                       >
-                        {enableVoiceDismiss ? '暫停語音' : '開啟語音'}
+                        {enableVoiceDismiss ? t.home.pauseVoice : t.home.resumeVoice}
                       </button>
                     )}
                   </div>
@@ -353,7 +355,7 @@ const CookingGuardView: React.FC = () => {
                   <div className="px-3 py-2 rounded-xl bg-background/80 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-sm sm:text-base font-medium leading-snug">
                     {enableMovementGuard
                       ? gpsStatusText
-                      : `📍 離家偵測已關閉（可至設定開啟 ≥ ${movementDistanceMeters} 公尺防護）`}
+                      : t.home.gpsOffNotice(movementDistanceMeters)}
                   </div>
                 )}
               </div>
@@ -367,7 +369,7 @@ const CookingGuardView: React.FC = () => {
                     isXLarge ? 'text-2xl' : 'text-xl sm:text-2xl'
                   }`}
                 >
-                  ✅ 我關火了（停止提醒）
+                  {t.home.stopBtn}
                 </button>
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -378,7 +380,7 @@ const CookingGuardView: React.FC = () => {
                       isXLarge ? 'text-lg' : 'text-base sm:text-lg'
                     }`}
                   >
-                    ⏱️ ＋5 分鐘
+                    {t.home.extend5Btn}
                   </button>
                   <button
                     type="button"
@@ -387,7 +389,7 @@ const CookingGuardView: React.FC = () => {
                       isXLarge ? 'text-lg' : 'text-base sm:text-lg'
                     }`}
                   >
-                    🌙 螢幕變暗
+                    {t.home.dimBtn}
                   </button>
                 </div>
               </div>

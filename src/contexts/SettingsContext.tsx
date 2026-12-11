@@ -1,4 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  AppLanguage,
+  detectDefaultLanguage,
+  getLanguageMeta,
+  TRANSLATIONS,
+  TranslationBundle,
+  VALID_LANGUAGES,
+} from '../i18n/translations';
 
 export type ThemeMode = 'dark' | 'light';
 export type ElderTextSize = 'large' | 'xlarge';
@@ -7,6 +15,7 @@ export interface CookingGuardSettings {
   appName: string;
   theme: ThemeMode;
   elderTextSize: ElderTextSize;
+  language: AppLanguage;
   geminiApiKey: string;
   geminiLiveModel: string;
   autoDimDelay: number;
@@ -14,10 +23,15 @@ export interface CookingGuardSettings {
 
 const SETTINGS_STORAGE_KEY = 'cooking_guard_settings_v1';
 
+const BUILT_IN_APP_NAMES = new Set(
+  Object.values(TRANSLATIONS).map((bundle) => bundle.defaultAppName)
+);
+
 const DEFAULT_SETTINGS: CookingGuardSettings = {
-  appName: '煮食看火守護',
+  appName: '',
   theme: 'dark',
   elderTextSize: 'large',
+  language: 'zh-TW',
   geminiApiKey: '',
   geminiLiveModel: 'gemini-3.8-live',
   autoDimDelay: 10,
@@ -31,31 +45,39 @@ const VALID_LIVE_MODELS = new Set([
 ]);
 
 const loadSettings = (): CookingGuardSettings => {
+  const detectedLang = detectDefaultLanguage();
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
+    if (!raw) return { ...DEFAULT_SETTINGS, language: detectedLang };
     const parsed = JSON.parse(raw);
-    const appName = typeof parsed.appName === 'string' && parsed.appName.trim()
-      ? parsed.appName.trim()
-      : DEFAULT_SETTINGS.appName;
+    const language: AppLanguage =
+      typeof parsed.language === 'string' && VALID_LANGUAGES.has(parsed.language as AppLanguage)
+        ? (parsed.language as AppLanguage)
+        : detectedLang;
+    const rawAppName = typeof parsed.appName === 'string' ? parsed.appName.trim() : '';
+    const appName = rawAppName && !BUILT_IN_APP_NAMES.has(rawAppName) ? rawAppName : '';
     const theme: ThemeMode = parsed.theme === 'light' ? 'light' : 'dark';
     const elderTextSize: ElderTextSize = parsed.elderTextSize === 'xlarge' ? 'xlarge' : 'large';
     const geminiApiKey = typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : '';
-    const geminiLiveModel = typeof parsed.geminiLiveModel === 'string' && VALID_LIVE_MODELS.has(parsed.geminiLiveModel)
-      ? parsed.geminiLiveModel
-      : DEFAULT_SETTINGS.geminiLiveModel;
-    const autoDimDelay = typeof parsed.autoDimDelay === 'number' && parsed.autoDimDelay >= 0
-      ? parsed.autoDimDelay
-      : DEFAULT_SETTINGS.autoDimDelay;
-    return { appName, theme, elderTextSize, geminiApiKey, geminiLiveModel, autoDimDelay };
+    const geminiLiveModel =
+      typeof parsed.geminiLiveModel === 'string' && VALID_LIVE_MODELS.has(parsed.geminiLiveModel)
+        ? parsed.geminiLiveModel
+        : DEFAULT_SETTINGS.geminiLiveModel;
+    const autoDimDelay =
+      typeof parsed.autoDimDelay === 'number' && parsed.autoDimDelay >= 0
+        ? parsed.autoDimDelay
+        : DEFAULT_SETTINGS.autoDimDelay;
+    return { appName, theme, elderTextSize, language, geminiApiKey, geminiLiveModel, autoDimDelay };
   } catch {
-    return DEFAULT_SETTINGS;
+    return { ...DEFAULT_SETTINGS, language: detectedLang };
   }
 };
 
 interface SettingsContextValue {
   settings: CookingGuardSettings;
   effectiveApiKey: string;
+  t: TranslationBundle;
+  displayAppName: string;
   updateSettings: (patch: Partial<CookingGuardSettings>) => void;
 }
 
@@ -79,6 +101,13 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
+  const t = TRANSLATIONS[settings.language] || TRANSLATIONS['zh-TW'];
+  const trimmedAppName = settings.appName.trim();
+  const displayAppName =
+    trimmedAppName && !BUILT_IN_APP_NAMES.has(trimmedAppName)
+      ? trimmedAppName
+      : t.defaultAppName;
+
   useEffect(() => {
     const html = document.documentElement;
     if (settings.theme === 'light') {
@@ -95,9 +124,9 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [settings.theme]);
 
   useEffect(() => {
-    const title = settings.appName.trim() || DEFAULT_SETTINGS.appName;
-    document.title = title;
-  }, [settings.appName]);
+    document.documentElement.lang = getLanguageMeta(settings.language).bcp47;
+    document.title = displayAppName;
+  }, [settings.language, displayAppName]);
 
   const envApiKey = typeof import.meta.env?.VITE_GEMINI_API_KEY === 'string'
     ? import.meta.env.VITE_GEMINI_API_KEY.trim()
@@ -105,7 +134,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const effectiveApiKey = settings.geminiApiKey.trim() || envApiKey;
 
   return (
-    <SettingsContext.Provider value={{ settings, effectiveApiKey, updateSettings }}>
+    <SettingsContext.Provider value={{ settings, effectiveApiKey, t, displayAppName, updateSettings }}>
       {children}
     </SettingsContext.Provider>
   );

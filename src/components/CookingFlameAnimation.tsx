@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { useSettings } from '../contexts/SettingsContext';
 
 interface CookingFlameAnimationProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -33,6 +34,7 @@ const CookingFlameAnimation: React.FC<CookingFlameAnimationProps> = ({
   size = 'lg',
   showStatusText = true,
 }) => {
+  const { t } = useSettings();
   const uid = useId().replace(/:/g, '');
   const blueFlameGradId = `gasBlue-${uid}`;
   const coreFlameGradId = `gasCore-${uid}`;
@@ -109,7 +111,7 @@ const CookingFlameAnimation: React.FC<CookingFlameAnimationProps> = ({
         <circle cx="38" cy="123" r="3" fill="#ef4444" className="animate-pulse" />
         {showStatusText && (
           <text x="46" y="126.5" fill="#cbd5e1" fontSize="8.5" fontWeight="700" fontFamily="sans-serif">
-            開火中
+            {t.home.flameActiveLabel}
           </text>
         )}
 
