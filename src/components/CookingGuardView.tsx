@@ -171,7 +171,7 @@ const CookingGuardView: React.FC = () => {
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-extrabold shrink-0">
                     2
                   </span>
-                  <span>多久後提醒我？</span>
+                  <span>調整煮食的時間</span>
                 </h2>
 
                 <div className="flex items-center justify-between gap-2 bg-background/60 border border-zinc-200 dark:border-zinc-800 rounded-xl sm:rounded-2xl p-1.5 sm:p-2">
