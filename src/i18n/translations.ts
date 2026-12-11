@@ -105,6 +105,7 @@ export interface TranslationBundle {
     title: string;
     languageSectionTitle: string;
     languageHint: string;
+    missingSystemVoiceHint: string;
     voiceSectionTitle: string;
     voiceBadgeAi: string;
     voiceBadgeSystem: string;
@@ -167,10 +168,12 @@ export interface TranslationBundle {
     voiceLoaded: (voiceLabel: string) => string;
     voiceLoadingProgress: (voiceLabel: string, loaded: number, total: number) => string;
     voiceNoKeyDouble: string;
+    voiceNoSystemVoice: string;
     voiceErrorFallback: (hint: string) => string;
     previewPreparing: string;
     previewAudioBlocked: string;
     previewNoKeyDone: string;
+    previewNoSystemVoice: string;
     previewAiFailed: (hint: string) => string;
     previewCachedDone: (voiceLabel: string) => string;
     previewPlayingDone: (voiceLabel: string) => string;
@@ -286,6 +289,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       title: '家屬與系統設定',
       languageSectionTitle: '介面與語音語言',
       languageHint: '切換後介面文字、語音提醒與聲控關鍵字將同步切換（未自訂之料理名稱亦會自動翻譯）。',
+      missingSystemVoiceHint:
+        '⚠️ 目前瀏覽器未內建此語言的系統語音包（如電腦版 Chrome 缺少越南語時會唸成字母）。建議填入免費 Gemini API Key 立即啟用標準真人語音，或改用 Microsoft Edge／手機系統語音包。',
       voiceSectionTitle: '提醒人聲與 AI 語音設定',
       voiceBadgeAi: '✨ AI 30款真人聲線啟用中',
       voiceBadgeSystem: '📢 系統內建語音模式',
@@ -350,10 +355,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       voiceLoaded: (voiceLabel) => `🎙️ 已載入「${voiceLabel}」AI 真人語音`,
       voiceLoadingProgress: (voiceLabel, loaded, total) => `🎙️ 正在載入「${voiceLabel}」AI 真人語音 (${loaded}/${total})...`,
       voiceNoKeyDouble: '🔔 啟用「列車風格三連提示音＋系統中文語音」雙重提醒',
+      voiceNoSystemVoice: '🔔 此瀏覽器缺少該語系系統語音包（避免唸出亂碼／字母，已僅保留三連提示音；請改用 Edge 或填入免費 Gemini API Key）',
       voiceErrorFallback: (hint) => `🔔 AI 語音暫時連線異常${hint}，已改用「三連提示音＋系統語音」雙重防護`,
       previewPreparing: '⏳ 正在準備試聽三連提示音與語音...',
       previewAudioBlocked: '⚠️ 瀏覽器阻擋音效播放，請檢查靜音鍵或音量',
       previewNoKeyDone: '🔔🔊 未設定 API Key，已播「列車風格三連提示音＋系統中文語音」（可在設定填入免費 Key 啟用真人聲線）',
+      previewNoSystemVoice:
+        '🔔 此瀏覽器未安裝此語言的系統語音（已播三連提示音；為避免逐字唸字母，請改用 Microsoft Edge 或填入免費 Gemini API Key）',
       previewAiFailed: (hint) => `⚠️ AI 語音連線失敗${hint}，已改播「三連提示音＋系統中文語音」`,
       previewCachedDone: (voiceLabel) => `🔔🎙️ 已播三連提示音＋本機快取「${voiceLabel}」真人語音！`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ 正在試聽三連提示音＋「${voiceLabel}」真人語音！`,
@@ -476,6 +484,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       title: 'Family & System Settings',
       languageSectionTitle: 'Language',
       languageHint: 'Updates UI labels, voice reminders, voice-dismiss keywords, and default dish names.',
+      missingSystemVoiceHint:
+        '⚠️ This browser has no built-in system voice for the selected language. Add a free Gemini API Key below for natural AI voice, or use Microsoft Edge / mobile OS TTS.',
       voiceSectionTitle: 'Reminder Voice & Gemini AI Audio',
       voiceBadgeAi: '✨ 30 Gemini AI Voices Active',
       voiceBadgeSystem: '📢 Browser System Voice',
@@ -540,10 +550,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       voiceLoaded: (voiceLabel) => `🎙️ Loaded "${voiceLabel}" AI voice`,
       voiceLoadingProgress: (voiceLabel, loaded, total) => `🎙️ Loading "${voiceLabel}" AI voice (${loaded}/${total})...`,
       voiceNoKeyDouble: '🔔 Train-style 3-chime + System Voice active',
+      voiceNoSystemVoice: '🔔 No system voice pack for this language (chime-only active; use Edge or a free Gemini Key for speech)',
       voiceErrorFallback: (hint) => `🔔 AI voice unavailable${hint}; using chime + system voice`,
       previewPreparing: '⏳ Preparing chime & voice preview...',
       previewAudioBlocked: '⚠️ Audio blocked by browser. Check volume or mute switch.',
       previewNoKeyDone: '🔔🔊 No API Key set: played chime + system voice (add a free Gemini Key in Settings for AI voices)',
+      previewNoSystemVoice:
+        '🔔 Played chime only: this browser lacks a system voice for this language (use Microsoft Edge or add a free Gemini API Key).',
       previewAiFailed: (hint) => `⚠️ AI voice error${hint}; played chime + system voice`,
       previewCachedDone: (voiceLabel) => `🔔🎙️ Played chime + cached "${voiceLabel}" AI voice!`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ Playing chime + "${voiceLabel}" AI voice!`,
@@ -667,6 +680,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       title: 'ご家族・システム設定',
       languageSectionTitle: '表示と音声の言語',
       languageHint: '画面表示・音声メッセージ・音声解除キーワード・初期料理名が切り替わります。',
+      missingSystemVoiceHint:
+        '⚠️ このブラウザには選択中の言語の音声パックがありません。下の無料 Gemini API Key を入力するか、Microsoft Edge またはスマホ端末をご利用ください。',
       voiceSectionTitle: '通知ボイス・Gemini AI 音声設定',
       voiceBadgeAi: '✨ AI 30種の音声が有効',
       voiceBadgeSystem: '📢 端末標準音声モード',
@@ -731,10 +746,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       voiceLoaded: (voiceLabel) => `🎙️ 「${voiceLabel}」AI音声を読み込みました`,
       voiceLoadingProgress: (voiceLabel, loaded, total) => `🎙️ 「${voiceLabel}」AI音声を読み込み中 (${loaded}/${total})...`,
       voiceNoKeyDouble: '🔔 列車風3連チャイム＋端末音声で通知',
+      voiceNoSystemVoice: '🔔 この言語の端末音声がないためチャイムのみで通知中（無料 Gemini Key または Edge をご利用ください）',
       voiceErrorFallback: (hint) => `🔔 AI音声接続エラー${hint}のため端末音声に切替`,
       previewPreparing: '⏳ チャイムと音声を準備中...',
       previewAudioBlocked: '⚠️ 音声再生がブロックされました。音量をご確認ください',
       previewNoKeyDone: '🔔🔊 Key未設定のためチャイム＋端末音声を再生（設定で無料Keyを入力するとAI音声になります）',
+      previewNoSystemVoice:
+        '🔔 チャイムのみ再生：このブラウザには該当言語の音声パックがありません（Microsoft Edge または無料 Gemini API Key をご利用ください）。',
       previewAiFailed: (hint) => `⚠️ AI音声失敗${hint}のため端末音声で再生しました`,
       previewCachedDone: (voiceLabel) => `🔔🎙️ チャイム＋キャッシュ済み「${voiceLabel}」を再生！`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ チャイム＋「${voiceLabel}」をテスト再生中！`,
@@ -857,6 +875,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       title: 'Pengaturan Keluarga & Sistem',
       languageSectionTitle: 'Bahasa Aplikasi & Suara',
       languageHint: 'Mengubah teks layar, suara pengingat, kata kunci suara, dan nama menu bawaan.',
+      missingSystemVoiceHint:
+        '⚠️ Browser ini belum memiliki paket suara bawaan untuk bahasa ini. Tempelkan Gemini API Key gratis di bawah atau gunakan Microsoft Edge / HP.',
       voiceSectionTitle: 'Suara Pengingat & Gemini AI',
       voiceBadgeAi: '✨ 30 Suara AI Aktif',
       voiceBadgeSystem: '📢 Suara Sistem Bawaan',
@@ -921,10 +941,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       voiceLoaded: (voiceLabel) => `🎙️ Suara AI "${voiceLabel}" siap`,
       voiceLoadingProgress: (voiceLabel, loaded, total) => `🎙️ Memuat suara AI "${voiceLabel}" (${loaded}/${total})...`,
       voiceNoKeyDouble: '🔔 Nada 3x + Suara Sistem aktif',
+      voiceNoSystemVoice: '🔔 Paket suara sistem untuk bahasa ini tidak tersedia (hanya nada aktif; pakai Edge atau Gemini Key gratis)',
       voiceErrorFallback: (hint) => `🔔 Suara AI bermasalah${hint}; beralih ke suara sistem`,
       previewPreparing: '⏳ Menyiapkan tes nada & suara...',
       previewAudioBlocked: '⚠️ Audio diblokir browser. Periksa volume HP.',
       previewNoKeyDone: '🔔🔊 Tanpa API Key: memutar nada + suara sistem (isi Key gratis di Pengaturan untuk suara AI)',
+      previewNoSystemVoice:
+        '🔔 Hanya memutar nada: browser ini tidak memiliki suara sistem untuk bahasa ini (pakai Microsoft Edge atau Gemini API Key gratis).',
       previewAiFailed: (hint) => `⚠️ Suara AI gagal${hint}; memutar suara sistem`,
       previewCachedDone: (voiceLabel) => `🔔🎙️ Memutar nada + cache lokal "${voiceLabel}"!`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ Memutar nada + suara AI "${voiceLabel}"!`,
@@ -1048,6 +1071,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       title: 'Cài đặt gia đình & hệ thống',
       languageSectionTitle: 'Ngôn ngữ giao diện & giọng nói',
       languageHint: 'Đồng bộ đổi ngôn ngữ hiển thị, lời nhắc giọng nói, từ khóa tắt báo và tên món mặc định.',
+      missingSystemVoiceHint:
+        '⚠️ Trình duyệt này không có sẵn gói giọng đọc tiếng Việt (Chrome trên máy tính thường thiếu giọng Việt nên dễ đọc từng chữ cái). Hãy dán Gemini API Key miễn phí bên dưới hoặc mở bằng Microsoft Edge (có giọng Hoài My tự nhiên) / điện thoại có TTS tiếng Việt.',
       voiceSectionTitle: 'Giọng nhắc nhở & Gemini AI',
       voiceBadgeAi: '✨ Đang bật 30 giọng AI',
       voiceBadgeSystem: '📢 Giọng hệ thống',
@@ -1112,10 +1137,13 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       voiceLoaded: (voiceLabel) => `🎙️ Đã tải giọng AI "${voiceLabel}"`,
       voiceLoadingProgress: (voiceLabel, loaded, total) => `🎙️ Đang tải giọng AI "${voiceLabel}" (${loaded}/${total})...`,
       voiceNoKeyDouble: '🔔 Chuông 3 hồi + Giọng hệ thống đang bật',
+      voiceNoSystemVoice: '🔔 Trình duyệt thiếu gói giọng Việt (chỉ phát chuông để tránh đọc từng chữ cái; hãy dùng Edge hoặc nhập Gemini API Key miễn phí)',
       voiceErrorFallback: (hint) => `🔔 Lỗi kết nối giọng AI${hint}; đã chuyển sang giọng hệ thống`,
       previewPreparing: '⏳ Đang chuẩn bị chuông và giọng nói...',
       previewAudioBlocked: '⚠️ Trình duyệt chặn âm thanh. Hãy kiểm tra âm lượng.',
       previewNoKeyDone: '🔔🔊 Chưa có API Key: đã phát chuông + giọng hệ thống (nhập Key miễn phí trong Cài đặt để bật giọng AI)',
+      previewNoSystemVoice:
+        '🔔 Chỉ phát chuông báo: trình duyệt này thiếu gói giọng tiếng Việt (nên không đọc thành từng chữ). Hãy dùng Microsoft Edge hoặc nhập Gemini API Key miễn phí!',
       previewAiFailed: (hint) => `⚠️ Lỗi giọng AI${hint}; đã phát bằng giọng hệ thống`,
       previewCachedDone: (voiceLabel) => `🔔🎙️ Đã phát chuông + giọng "${voiceLabel}" từ bộ nhớ đệm!`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ Đang phát thử chuông + giọng AI "${voiceLabel}"!`,
@@ -1145,9 +1173,10 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
     },
     voicePrompts: {
       systemInstruction:
-        'Bạn là trợ lý an toàn nhà bếp thân thiện và chu đáo. Hãy đọc nguyên văn nội dung trong dấu ngoặc kép bằng tiếng Việt tự nhiên, ấm áp và không thêm bất kỳ lời mở đầu nào.',
-      readPrompt: (text) => `Hãy đọc to nguyên văn câu sau bằng tiếng Việt tự nhiên, ấm áp (không thêm lời mở đầu):\n"${text}"`,
-      ttsPrompt: (text) => `Đọc rõ ràng, ấm áp bằng tiếng Việt: ${text}`,
+        'Bạn là trợ lý an toàn nhà bếp người Việt Nam thân thiện và chu đáo. Hãy đọc trôi chảy, liền mạch từng câu hoàn chỉnh bằng tiếng Việt chuẩn tự nhiên, tuyệt đối không đánh vần từng chữ cái và không thêm lời mở đầu.',
+      readPrompt: (text) =>
+        `Hãy đọc to, trôi chảy thành câu tiếng Việt tự nhiên và ấm áp (tuyệt đối không đánh vần từng chữ cái, không thêm lời mở đầu):\n"${text}"`,
+      ttsPrompt: (text) => `Hãy đọc trôi chảy, rõ ràng và ấm áp bằng tiếng Việt (không đánh vần): ${text}`,
       timeoutScript: (greeting, taskLabel) =>
         `${greeting}Nhắc nhở! Món ${taskLabel} đã hết thời gian hẹn. Hãy kiểm tra và tắt bếp ngay nhé!`,
       movedScript: (greeting) =>
@@ -1222,4 +1251,58 @@ export const isVoiceDismissCommandForLang = (
     return true;
   }
   return false;
+};
+
+/** Score SpeechSynthesis voices so Natural/Online voices matching the active language come first. */
+export const pickBestSpeechVoice = (
+  voices: SpeechSynthesisVoice[],
+  appLang: AppLanguage
+): SpeechSynthesisVoice | undefined => {
+  const prefix = appLang === 'zh-TW' ? 'zh' : appLang;
+  const langVoices = voices.filter((v) => {
+    const l = v.lang.toLowerCase();
+    const n = v.name.toLowerCase();
+    if (appLang === 'zh-TW') return l.startsWith('zh') || l.includes('cmn');
+    if (appLang === 'id') return l.startsWith('id') || l.startsWith('in') || n.includes('indonesia');
+    if (appLang === 'vi') return l.startsWith('vi') || n.includes('viet');
+    return l.startsWith(prefix);
+  });
+  if (langVoices.length === 0) return undefined;
+
+  const scoreVoice = (v: SpeechSynthesisVoice): number => {
+    const lang = v.lang.toLowerCase();
+    const name = v.name.toLowerCase();
+    let score = 0;
+    if (appLang === 'zh-TW') {
+      if (lang.includes('zh-tw') || lang.includes('zh_tw') || lang.includes('hant-tw')) score += 100;
+      else if (lang.includes('zh-hk')) score += 40;
+      else score += 20;
+    } else if (appLang === 'en') {
+      if (lang === 'en-us' || lang === 'en-gb') score += 80;
+      else score += 40;
+    } else {
+      score += 80;
+    }
+
+    if (
+      /natural|online|neural|hsiaochen|hsiaoyu|yunjhe|google|meijia|sinji|kyoko|nanami|keita|aria|jenny|guy|gadis|ardi|ho[àa]i\s*my|nam\s*minh|linh/.test(
+        name
+      )
+    ) {
+      score += 80;
+    }
+    if (/hanhan|zhiwei|yating|desktop/.test(name)) score -= 50;
+    if (!v.localService) score += 15;
+    return score;
+  };
+
+  return [...langVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+};
+
+/** Returns false only when SpeechSynthesis has enumerated voices and none match `appLang`. */
+export const hasSystemVoiceForLang = (appLang: AppLanguage): boolean => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length === 0) return true;
+  return Boolean(pickBestSpeechVoice(voices, appLang));
 };

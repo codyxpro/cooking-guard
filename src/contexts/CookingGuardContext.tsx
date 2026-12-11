@@ -6,8 +6,10 @@ import { useWakeLock } from '../hooks/useWakeLock';
 import {
   AppLanguage,
   getLanguageMeta,
+  hasSystemVoiceForLang,
   isAiAlarmEchoForLang,
   isVoiceDismissCommandForLang,
+  pickBestSpeechVoice,
   TRANSLATIONS,
 } from '../i18n/translations';
 import { base64ToBytes, decodeAudioData } from '../utils/audioUtils';
@@ -174,46 +176,6 @@ const loadPreferredSelectedTask = (presets: CookTaskPreset[]): string => {
     // Ignore
   }
   return presets[0]?.id || 'soup';
-};
-
-/** Score SpeechSynthesis voices so Natural/Online voices matching the active language come first. */
-const pickBestSpeechVoice = (
-  voices: SpeechSynthesisVoice[],
-  appLang: AppLanguage
-): SpeechSynthesisVoice | undefined => {
-  const prefix = appLang === 'zh-TW' ? 'zh' : appLang;
-  const langVoices = voices.filter((v) => {
-    const l = v.lang.toLowerCase();
-    if (appLang === 'zh-TW') return l.startsWith('zh') || l.includes('cmn');
-    if (appLang === 'id') return l.startsWith('id') || l.startsWith('in');
-    return l.startsWith(prefix);
-  });
-  if (langVoices.length === 0) return undefined;
-
-  const scoreVoice = (v: SpeechSynthesisVoice): number => {
-    const lang = v.lang.toLowerCase();
-    const name = v.name.toLowerCase();
-    let score = 0;
-    if (appLang === 'zh-TW') {
-      if (lang.includes('zh-tw') || lang.includes('zh_tw') || lang.includes('hant-tw')) score += 100;
-      else if (lang.includes('zh-hk')) score += 40;
-      else score += 20;
-    } else if (appLang === 'en') {
-      if (lang === 'en-us' || lang === 'en-gb') score += 80;
-      else score += 40;
-    } else {
-      score += 80;
-    }
-
-    if (/natural|online|neural|hsiaochen|hsiaoyu|yunjhe|google|meijia|sinji|kyoko|nanami|keita|aria|jenny|guy|gadis|ardi|hoaimy|namminh/.test(name)) {
-      score += 80;
-    }
-    if (/hanhan|zhiwei|yating|desktop/.test(name)) score -= 50;
-    if (!v.localService) score += 15;
-    return score;
-  };
-
-  return [...langVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
 };
 
 const loadCookingCallerName = (): string => {
@@ -626,6 +588,10 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   languageRef.current = settings.language;
   tRef.current = t;
 
+  useEffect(() => {
+    setPreviewVoiceNotice('');
+  }, [settings.language]);
+
   const startedAtRef = useRef<number>(0);
   const endAtRef = useRef<number>(0);
   const lastMidwayAtRef = useRef<number>(0);
@@ -949,13 +915,19 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
       window.speechSynthesis.cancel();
       const activeLang = languageRef.current;
+      const voices = window.speechSynthesis.getVoices();
+      const matchedVoice = pickBestSpeechVoice(voices, activeLang);
+      // Avoid feeding non-matching scripts (e.g. Vietnamese diacritics) into a Chinese/English voice,
+      // which causes browsers like desktop Chrome to spell out individual letters.
+      if (voices.length > 0 && !matchedVoice) {
+        finishOnce();
+        return;
+      }
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = getLanguageMeta(activeLang).speechRecognitionLang;
       utter.rate = 0.94;
       utter.pitch = 1.02;
       utter.volume = 1;
-      const voices = window.speechSynthesis.getVoices();
-      const matchedVoice = pickBestSpeechVoice(voices, activeLang);
       if (matchedVoice) utter.voice = matchedVoice;
       if (onDone) {
         utter.onend = finishOnce;
@@ -1195,7 +1167,11 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const greeting = resolveGreetingPrefix();
 
       if (parseApiKeys(effectiveApiKey).length === 0) {
-        setVoiceStatusText(bundle.runtime.voiceNoKeyMode);
+        setVoiceStatusText(
+          hasSystemVoiceForLang(activeLang)
+            ? bundle.runtime.voiceNoKeyMode
+            : bundle.runtime.voiceNoSystemVoice
+        );
         return;
       }
 
@@ -1254,16 +1230,28 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const res = await fetchGeminiVoicePcm(scriptMap, isCancelled, handleClipReady);
         if (isCancelled()) return;
         if (!res.hasApiKey) {
-          setVoiceStatusText(bundle.runtime.voiceNoKeyDouble);
+          setVoiceStatusText(
+            hasSystemVoiceForLang(activeLang)
+              ? bundle.runtime.voiceNoKeyDouble
+              : bundle.runtime.voiceNoSystemVoice
+          );
           return;
         }
         if (res.pcmByKey.size === 0) {
           const hint = res.lastError ? ` (${res.lastError.slice(0, 42)})` : '';
-          setVoiceStatusText(bundle.runtime.voiceErrorFallback(hint));
+          setVoiceStatusText(
+            hasSystemVoiceForLang(activeLang)
+              ? bundle.runtime.voiceErrorFallback(hint)
+              : bundle.runtime.voiceNoSystemVoice
+          );
         }
       } catch {
         if (!isCancelled()) {
-          setVoiceStatusText(bundle.runtime.voiceNoKeyDouble);
+          setVoiceStatusText(
+            hasSystemVoiceForLang(activeLang)
+              ? bundle.runtime.voiceNoKeyDouble
+              : bundle.runtime.voiceNoSystemVoice
+          );
         }
       }
     },
@@ -1299,33 +1287,43 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       );
 
       if (!res.hasApiKey) {
+        const hasVoice = hasSystemVoiceForLang(languageRef.current);
         const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
-        window.setTimeout(() => {
-          speakSystemFallback(previewText, true);
-        }, chimeDelayMs);
+        if (hasVoice) {
+          window.setTimeout(() => {
+            speakSystemFallback(previewText, true);
+          }, chimeDelayMs);
+        }
         window.setTimeout(() => {
           if (previewCtx && (previewCtx.state as AudioContextState) !== 'closed') {
             void previewCtx.close().catch(() => {});
           }
         }, chimeDelayMs + 950);
-        setPreviewVoiceNotice(bundle.runtime.previewNoKeyDone);
+        setPreviewVoiceNotice(
+          hasVoice ? bundle.runtime.previewNoKeyDone : bundle.runtime.previewNoSystemVoice
+        );
         setIsTestingVoice(false);
         return;
       }
 
       const pcm = res.pcmByKey.get('preview');
       if (!pcm) {
+        const hasVoice = hasSystemVoiceForLang(languageRef.current);
         const errHint = res.lastError ? ` (${res.lastError.slice(0, 48)})` : '';
         const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
-        window.setTimeout(() => {
-          speakSystemFallback(previewText, true);
-        }, chimeDelayMs);
+        if (hasVoice) {
+          window.setTimeout(() => {
+            speakSystemFallback(previewText, true);
+          }, chimeDelayMs);
+        }
         window.setTimeout(() => {
           if (previewCtx && (previewCtx.state as AudioContextState) !== 'closed') {
             void previewCtx.close().catch(() => {});
           }
         }, chimeDelayMs + 950);
-        setPreviewVoiceNotice(bundle.runtime.previewAiFailed(errHint));
+        setPreviewVoiceNotice(
+          hasVoice ? bundle.runtime.previewAiFailed(errHint) : bundle.runtime.previewNoSystemVoice
+        );
         setIsTestingVoice(false);
         return;
       }
