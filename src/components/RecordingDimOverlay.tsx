@@ -11,6 +11,7 @@ interface RecordingDimOverlayProps {
   autoDimOnDesktop?: boolean;
   manualDimSignal?: number;
   variant?: 'recording' | 'cooking';
+  onDimChange?: (dimmed: boolean) => void;
 }
 
 const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
@@ -22,10 +23,15 @@ const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
   autoDimOnDesktop = false,
   manualDimSignal = 0,
   variant = 'cooking',
+  onDimChange,
 }) => {
   const [isDimmed, setIsDimmed] = useState(false);
   const isDimmedRef = useRef(false);
   isDimmedRef.current = isDimmed;
+
+  useEffect(() => {
+    onDimChange?.(Boolean(isActive && isDimmed));
+  }, [isActive, isDimmed, onDimChange]);
   const timeoutRef = useRef<number | null>(null);
   const scheduleDimRef = useRef<() => void>(() => {});
   const prevManualSignalRef = useRef(manualDimSignal);
@@ -120,9 +126,10 @@ const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
           wakeFromDim();
         }
       }}
-      className="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center px-6 text-center select-none cursor-pointer animate-fade-in"
+      style={{ backgroundColor: '#000000' }}
+      className="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center px-6 text-center select-none cursor-pointer"
     >
-      <div className="max-w-md w-full space-y-5 pointer-events-none opacity-35 brightness-90">
+      <div className="max-w-md w-full space-y-5 pointer-events-none opacity-35 brightness-90 animate-fade-in">
         {variant === 'cooking' ? (
           <div className="flex flex-col items-center gap-4">
             <CookingFlameAnimation size="xl" />

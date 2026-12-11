@@ -33,6 +33,7 @@ const CookingGuardView: React.FC = () => {
     voiceListenStatusText,
     previewVoiceNotice,
     isTestingVoice,
+    isDimmed,
     completionMessage,
     triggerManualDim,
     handlePreviewVoice,
@@ -63,7 +64,11 @@ const CookingGuardView: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 w-full max-w-2xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2.5 sm:gap-3 animate-fade-in">
+    <div
+      className={`flex flex-col h-full min-h-0 w-full max-w-2xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2.5 sm:gap-3 animate-fade-in ${
+        isDimmed ? 'invisible pointer-events-none' : ''
+      }`}
+    >
       {/* Always-Visible Pinned Top Header */}
       <header className="shrink-0 flex items-center justify-between gap-2 pb-2 border-b border-zinc-200/80 dark:border-zinc-800/80">
         <h1

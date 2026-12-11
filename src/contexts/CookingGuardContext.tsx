@@ -538,6 +538,7 @@ interface CookingGuardContextValue {
   voiceListenStatusText: string;
   previewVoiceNotice: string;
   isTestingVoice: boolean;
+  isDimmed: boolean;
   completionMessage: string | null;
   triggerManualDim: () => void;
   handlePreviewVoice: () => Promise<void>;
@@ -592,6 +593,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [voiceListenStatusText, setVoiceListenStatusText] = useState<string>('');
   const [previewVoiceNotice, setPreviewVoiceNotice] = useState<string>('');
   const [isTestingVoice, setIsTestingVoice] = useState<boolean>(false);
+  const [isDimmed, setIsDimmed] = useState<boolean>(false);
   const [completionMessage, setCompletionMessage] = useState<string | null>(null);
 
   const isRunningRef = useRef(false);
@@ -1787,6 +1789,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         voiceListenStatusText,
         previewVoiceNotice,
         isTestingVoice,
+        isDimmed,
         completionMessage,
         triggerManualDim,
         handlePreviewVoice,
@@ -1858,6 +1861,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         autoDimOnDesktop={true}
         manualDimSignal={manualDimSignal}
         variant="cooking"
+        onDimChange={setIsDimmed}
       />
     </CookingGuardContext.Provider>
   );
