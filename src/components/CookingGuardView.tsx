@@ -65,15 +65,15 @@ const CookingGuardView: React.FC = () => {
 
   return (
     <div
-      className={`flex flex-col h-full min-h-0 w-full max-w-2xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2.5 sm:gap-3 animate-fade-in ${
+      className={`flex flex-col h-full min-h-0 w-full max-w-2xl sm:max-w-3xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2.5 sm:gap-4 animate-fade-in ${
         isDimmed ? 'invisible pointer-events-none' : ''
       }`}
     >
       {/* Always-Visible Pinned Top Header */}
-      <header className="shrink-0 flex items-center justify-between gap-2 pb-2 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <header className="shrink-0 flex items-center justify-between gap-2 pb-2 sm:pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
         <h1
-          className={`font-extrabold text-content tracking-tight flex items-center gap-1.5 min-w-0 truncate ${
-            isXLarge ? 'text-xl sm:text-3xl' : 'text-xl sm:text-2xl'
+          className={`font-extrabold text-content tracking-tight flex items-center gap-2 min-w-0 truncate ${
+            isXLarge ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-3xl'
           }`}
         >
           <span aria-hidden="true" className="shrink-0">🔥</span>
@@ -85,7 +85,7 @@ const CookingGuardView: React.FC = () => {
             type="button"
             onClick={() => setViewMode('settings')}
             aria-label={t.home.settingsBtnAria}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-sm sm:text-base font-bold text-content transition-colors flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
+            className="min-h-[46px] sm:min-h-[52px] px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-sm sm:text-lg font-bold text-content transition-colors flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
           >
             <span aria-hidden="true">⚙️</span>
             <span>{t.home.settingsBtn}</span>
@@ -93,8 +93,8 @@ const CookingGuardView: React.FC = () => {
         )}
       </header>
 
-      {/* Main Body (fits in 1 mobile screen, scrolls gracefully only on tiny viewports) */}
-      <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5 overflow-y-auto custom-scrollbar">
+      {/* Main Body (fits in 1 screen, evenly balanced across mobile & desktop) */}
+      <div className="flex-1 min-h-0 flex flex-col justify-evenly gap-2.5 sm:gap-3 overflow-y-auto custom-scrollbar">
         {completionMessage && !isRunning && (
           <div
             role="status"
@@ -107,141 +107,139 @@ const CookingGuardView: React.FC = () => {
         )}
 
         {!isRunning ? (
-          /* Single-Screen Elder-Friendly Home Layout */
-          <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5 sm:gap-3.5">
-            <div className="space-y-2.5 sm:space-y-3.5">
-              {/* Step 1: Compact 2x2 Cooking Task Cards */}
-              <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2">
-                <h2
-                  className={`font-bold text-content flex items-center gap-2 ${
-                    isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
-                  }`}
-                >
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-extrabold shrink-0">
-                    1
-                  </span>
-                  <span>{t.home.step1Title}</span>
-                </h2>
+          /* Single-Screen Balanced 3-Card Elder-Friendly Home Layout */
+          <div className="flex-1 min-h-0 flex flex-col justify-evenly sm:justify-center gap-2.5 sm:gap-3">
+            {/* Step 1: Cooking Task Cards */}
+            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2 sm:space-y-2.5">
+              <h2
+                className={`font-bold text-content flex items-center gap-2 ${
+                  isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
+                }`}
+              >
+                <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-amber-600 text-white text-xs sm:text-sm font-extrabold shrink-0">
+                  1
+                </span>
+                <span>{t.home.step1Title}</span>
+              </h2>
 
-                <div className="grid grid-cols-2 gap-2">
-                  {taskPresets.map((task) => {
-                    const active = selectedTaskId === task.id;
-                    return (
-                      <button
-                        key={task.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedTaskId(task.id);
-                          savePreferredMinutes(task.defaultMinutes);
-                        }}
-                        aria-pressed={active}
-                        className={`min-h-[60px] sm:min-h-[72px] px-2.5 sm:px-3.5 py-2 rounded-xl sm:rounded-2xl border-2 text-left transition-all flex items-center gap-2 sm:gap-3 ${
-                          active
-                            ? 'bg-amber-500/20 border-amber-500 text-content shadow-sm'
-                            : 'bg-background/70 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50'
-                        }`}
-                      >
-                        <span className={`${isXLarge ? 'text-3xl' : 'text-2xl sm:text-3xl'} shrink-0`} aria-hidden="true">
-                          {task.icon}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p
-                            className={`font-extrabold leading-tight truncate ${
-                              isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
-                            }`}
-                          >
-                            {task.label}
-                          </p>
-                          <p
-                            className={`font-semibold mt-0.5 ${
-                              active ? 'text-amber-700 dark:text-amber-300' : 'text-zinc-500 dark:text-zinc-400'
-                            } ${isXLarge ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'}`}
-                          >
-                            {active ? t.home.selectedBadge(task.defaultMinutes) : t.home.presetMinLabel(task.defaultMinutes)}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* Step 2: Compact Unambiguous Stepper & Presets */}
-              <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2">
-                <h2
-                  className={`font-bold text-content flex items-center gap-2 ${
-                    isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
-                  }`}
-                >
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-extrabold shrink-0">
-                    2
-                  </span>
-                  <span>{t.home.step2Title}</span>
-                </h2>
-
-                <div className="flex items-center justify-between gap-2 bg-background/60 border border-zinc-200 dark:border-zinc-800 rounded-xl sm:rounded-2xl p-1.5 sm:p-2">
-                  <button
-                    type="button"
-                    onClick={() => adjustMinutes(-1)}
-                    disabled={targetMinutes <= 1}
-                    aria-label={t.home.minusOneMinAria}
-                    className={`min-h-[48px] px-3.5 sm:px-5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
-                      isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
-                    }`}
-                  >
-                    {t.home.minusOneMin}
-                  </button>
-
-                  <div
-                    aria-live="polite"
-                    className={`font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums text-center px-1 ${
-                      isXLarge ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-4xl'
-                    }`}
-                  >
-                    {targetMinutes}{' '}
-                    <span className="text-base sm:text-xl font-sans font-bold">{t.home.minutesUnit}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => adjustMinutes(1)}
-                    disabled={targetMinutes >= 180}
-                    aria-label={t.home.plusOneMinAria}
-                    className={`min-h-[48px] px-3.5 sm:px-5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
-                      isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
-                    }`}
-                  >
-                    {t.home.plusOneMin}
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-                  {[5, 10, 15, 30].map((mins) => (
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                {taskPresets.map((task) => {
+                  const active = selectedTaskId === task.id;
+                  return (
                     <button
-                      key={mins}
+                      key={task.id}
                       type="button"
-                      onClick={() => savePreferredMinutes(mins)}
-                      className={`min-h-[44px] py-1.5 rounded-xl border-2 font-bold transition-all whitespace-nowrap ${
-                        isXLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-                      } ${
-                        targetMinutes === mins
-                          ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                          : 'bg-background/60 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
+                      onClick={() => {
+                        setSelectedTaskId(task.id);
+                        savePreferredMinutes(task.defaultMinutes);
+                      }}
+                      aria-pressed={active}
+                      className={`min-h-[66px] sm:min-h-[76px] px-3 sm:px-4 py-2 rounded-xl sm:rounded-2xl border-2 text-left transition-all flex items-center gap-2.5 sm:gap-3.5 ${
+                        active
+                          ? 'bg-amber-500/20 border-amber-500 text-content shadow-sm'
+                          : 'bg-background/70 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50'
                       }`}
                     >
-                      {t.home.presetMinLabel(mins)}
+                      <span className={`${isXLarge ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-4xl'} shrink-0`} aria-hidden="true">
+                        {task.icon}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`font-extrabold leading-tight truncate ${
+                            isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
+                          }`}
+                        >
+                          {task.label}
+                        </p>
+                        <p
+                          className={`font-semibold mt-0.5 ${
+                            active ? 'text-amber-700 dark:text-amber-300' : 'text-zinc-500 dark:text-zinc-400'
+                          } ${isXLarge ? 'text-sm sm:text-lg' : 'text-xs sm:text-base'}`}
+                        >
+                          {active ? t.home.selectedBadge(task.defaultMinutes) : t.home.presetMinLabel(task.defaultMinutes)}
+                        </p>
+                      </div>
                     </button>
-                  ))}
-                </div>
-              </section>
-            </div>
+                  );
+                })}
+              </div>
+            </section>
 
-            {/* Step 3: Enlarged Start Action with Animated Gas Stove */}
-            <section className="flex-1 flex flex-col justify-center gap-2.5 pt-1">
+            {/* Step 2: Unambiguous Stepper & Presets */}
+            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2 sm:space-y-2.5">
+              <h2
+                className={`font-bold text-content flex items-center gap-2 ${
+                  isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
+                }`}
+              >
+                <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-amber-600 text-white text-xs sm:text-sm font-extrabold shrink-0">
+                  2
+                </span>
+                <span>{t.home.step2Title}</span>
+              </h2>
+
+              <div className="flex items-center justify-between gap-2 sm:gap-4 bg-background/60 border border-zinc-200 dark:border-zinc-800 rounded-xl sm:rounded-2xl p-2 sm:p-2.5">
+                <button
+                  type="button"
+                  onClick={() => adjustMinutes(-1)}
+                  disabled={targetMinutes <= 1}
+                  aria-label={t.home.minusOneMinAria}
+                  className={`min-h-[52px] sm:min-h-[62px] px-4 sm:px-7 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
+                    isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
+                  }`}
+                >
+                  {t.home.minusOneMin}
+                </button>
+
+                <div
+                  aria-live="polite"
+                  className={`font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums text-center px-2 ${
+                    isXLarge ? 'text-3xl sm:text-5xl' : 'text-3xl sm:text-5xl'
+                  }`}
+                >
+                  {targetMinutes}{' '}
+                  <span className="text-base sm:text-2xl font-sans font-bold">{t.home.minutesUnit}</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => adjustMinutes(1)}
+                  disabled={targetMinutes >= 180}
+                  aria-label={t.home.plusOneMinAria}
+                  className={`min-h-[52px] sm:min-h-[62px] px-4 sm:px-7 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
+                    isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'
+                  }`}
+                >
+                  {t.home.plusOneMin}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                {[5, 10, 15, 30].map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => savePreferredMinutes(mins)}
+                    className={`min-h-[48px] sm:min-h-[56px] py-2 rounded-xl border-2 font-bold transition-all whitespace-nowrap ${
+                      isXLarge ? 'text-base sm:text-xl' : 'text-sm sm:text-lg'
+                    } ${
+                      targetMinutes === mins
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                        : 'bg-background/60 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
+                    }`}
+                  >
+                    {t.home.presetMinLabel(mins)}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Step 3: Balanced Card Container for Start & Preview Actions */}
+            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2.5">
               {previewVoiceNotice && (
                 <div
                   role="status"
-                  className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-center text-sm font-medium leading-snug"
+                  className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-center text-sm sm:text-base font-medium leading-snug"
                 >
                   {previewVoiceNotice}
                 </div>
@@ -250,16 +248,16 @@ const CookingGuardView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStartGuard}
-                className="w-full min-h-[112px] sm:min-h-[124px] py-3.5 px-4 sm:px-6 rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/35 border border-amber-400/35 transition-all active:scale-[0.99] flex items-center justify-center gap-3.5 sm:gap-5"
+                className="w-full min-h-[116px] sm:min-h-[130px] py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/35 border border-amber-400/35 transition-all active:scale-[0.99] flex items-center justify-center gap-4 sm:gap-6"
               >
-                <div className="shrink-0 bg-zinc-950/60 border border-white/15 rounded-2xl px-2 py-1 shadow-inner">
+                <div className="shrink-0 bg-zinc-950/60 border border-white/15 rounded-2xl px-2.5 py-1.5 shadow-inner">
                   <CookingFlameAnimation size="sm" showStatusText={false} />
                 </div>
                 <div className="text-left min-w-0">
-                  <div className="text-2xl sm:text-3xl leading-tight">
+                  <div className={isXLarge ? 'text-2xl sm:text-4xl leading-tight' : 'text-2xl sm:text-3xl leading-tight'}>
                     {t.home.startTitle}
                   </div>
-                  <div className={`mt-1 text-amber-100 font-bold ${isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`}>
+                  <div className={`mt-1 text-amber-100 font-bold ${isXLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-xl'}`}>
                     {t.home.startCountdown(targetMinutes)}
                   </div>
                 </div>
@@ -269,12 +267,12 @@ const CookingGuardView: React.FC = () => {
                 type="button"
                 onClick={handlePreviewVoice}
                 disabled={isTestingVoice}
-                className={`w-full min-h-[52px] py-2.5 px-3 rounded-2xl bg-surface/95 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 text-content font-bold transition-colors flex flex-wrap items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
-                  isXLarge ? 'text-lg' : 'text-base'
+                className={`w-full min-h-[54px] sm:min-h-[62px] py-2.5 px-4 rounded-xl sm:rounded-2xl bg-background/85 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/50 text-content font-bold transition-colors flex flex-wrap items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
+                  isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                 }`}
               >
                 <span>{isTestingVoice ? t.home.previewLoading : t.home.previewBtn}</span>
-                <span className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400">
+                <span className="text-xs sm:text-base font-semibold text-zinc-500 dark:text-zinc-400">
                   ({voiceSummary})
                 </span>
               </button>
