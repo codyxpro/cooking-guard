@@ -1,4 +1,5 @@
 import { GoogleGenAI, Modality, LiveServerMessage } from '@google/genai';
+import { AppLanguage, TRANSLATIONS } from '../i18n/translations';
 
 export const LIVE_MODEL_FALLBACKS = [
   'gemini-3.8-live',
@@ -41,8 +42,10 @@ const createSilentPcmProbeChunk = () => ({
 const probeSingleLiveConnection = (
   apiKey: string,
   model: string,
+  lang: AppLanguage,
   timeoutMs = 8000
 ): Promise<{ ok: true } | { ok: false; reason: string; code?: number }> => {
+  const rt = TRANSLATIONS[lang].runtime;
   return new Promise((resolve) => {
     let settled = false;
     let sessionRef: any = null;
@@ -62,7 +65,7 @@ const probeSingleLiveConnection = (
     };
 
     const timer = setTimeout(() => {
-      finish({ ok: false, reason: '連線逾時 (Timeout)' });
+      finish({ ok: false, reason: rt.liveTimeout });
     }, timeoutMs);
 
     try {
@@ -89,11 +92,11 @@ const probeSingleLiveConnection = (
             }
           },
           onerror: (err: any) => {
-            finish({ ok: false, reason: err?.message || err?.toString() || 'WebSocket 錯誤' });
+            finish({ ok: false, reason: err?.message || err?.toString() || 'WebSocket error' });
           },
           onclose: (e: CloseEvent) => {
             if (!settled) {
-              const detail = e.reason ? `${e.reason} (Code ${e.code})` : `WebSocket 關閉 (Code ${e.code})`;
+              const detail = e.reason ? `${e.reason} (Code ${e.code})` : rt.liveWsClosed(e.code);
               finish({ ok: false, reason: detail, code: e.code });
             }
           },
@@ -110,36 +113,38 @@ const probeSingleLiveConnection = (
             }
           }
         })
-        .catch((err: any) => finish({ ok: false, reason: err?.message || 'Live API 連線失敗' }));
+        .catch((err: any) => finish({ ok: false, reason: err?.message || rt.liveInitFailed }));
     } catch (err: any) {
-      finish({ ok: false, reason: err?.message || '初始化失敗' });
+      finish({ ok: false, reason: err?.message || rt.liveInitFailed });
     }
   });
 };
 
 export const testGeminiLiveConnection = async (
   rawApiKey: string,
-  preferredModel: string
+  preferredModel: string,
+  lang: AppLanguage = 'zh-TW'
 ): Promise<{ success: boolean; workingModel?: string; message: string }> => {
+  const rt = TRANSLATIONS[lang].runtime;
   const keys = parseApiKeys(rawApiKey);
   if (keys.length === 0) {
-    return { success: false, message: '請先輸入 Gemini API Key' };
+    return { success: false, message: rt.liveNeedKey };
   }
 
-  let lastFailureReason = '連線失敗';
+  let lastFailureReason = rt.liveInitFailed;
 
   for (let kIdx = 0; kIdx < keys.length; kIdx++) {
     const key = keys[kIdx];
     const keyTag = keys.length > 1 ? `Key #${kIdx + 1} (...${key.slice(-4)}) ` : '';
-    const primaryResult = await probeSingleLiveConnection(key, preferredModel);
+    const primaryResult = await probeSingleLiveConnection(key, preferredModel, lang);
     if (primaryResult.ok) {
       return {
         success: true,
         workingModel: preferredModel,
-        message: `Live API 連線成功！${keyTag}(${preferredModel})`,
+        message: rt.liveSuccess(keyTag, preferredModel),
       };
     }
-    lastFailureReason = 'reason' in primaryResult ? primaryResult.reason : '連線失敗';
+    lastFailureReason = 'reason' in primaryResult ? primaryResult.reason : rt.liveInitFailed;
   }
 
   for (let kIdx = 0; kIdx < keys.length; kIdx++) {
@@ -147,12 +152,12 @@ export const testGeminiLiveConnection = async (
     const keyTag = keys.length > 1 ? `Key #${kIdx + 1} (...${key.slice(-4)}) ` : '';
     for (const fallback of LIVE_MODEL_FALLBACKS) {
       if (fallback === preferredModel) continue;
-      const res = await probeSingleLiveConnection(key, fallback);
+      const res = await probeSingleLiveConnection(key, fallback, lang);
       if (res.ok) {
         return {
           success: false,
           workingModel: fallback,
-          message: `${preferredModel} 無法使用 (${lastFailureReason})；但備援 ${keyTag}${fallback} 可正常連線，建議切換使用。`,
+          message: rt.liveFallbackFound(preferredModel, lastFailureReason, keyTag, fallback),
         };
       }
     }
@@ -160,6 +165,6 @@ export const testGeminiLiveConnection = async (
 
   return {
     success: false,
-    message: `Live API (${preferredModel}) 在 ${keys.length} 組 Key 上皆連線失敗：${lastFailureReason}`,
+    message: rt.liveAllFailed(preferredModel, keys.length, lastFailureReason),
   };
 };

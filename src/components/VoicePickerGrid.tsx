@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { GEMINI_VOICES, GeminiVoiceOption } from '../utils/voices';
+import { useSettings } from '../contexts/SettingsContext';
+import { GEMINI_VOICES, GeminiVoiceOption, getLocalizedVoiceStyle } from '../utils/voices';
 
 type VoiceFilter = 'featured' | 'all' | '女聲' | '男聲';
 type AccentTheme = 'primary' | 'amber';
@@ -32,6 +33,7 @@ const VoicePickerGrid: React.FC<VoicePickerGridProps> = ({
   maxHeightClass = 'max-h-60',
   initialFilter = 'featured',
 }) => {
+  const { settings, t } = useSettings();
   const [filter, setFilter] = useState<VoiceFilter>(() => {
     const selected = GEMINI_VOICES.find((v) => v.name === selectedVoice);
     if (initialFilter === 'featured' && selected && !selected.featured) {
@@ -55,10 +57,10 @@ const VoicePickerGrid: React.FC<VoicePickerGridProps> = ({
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1">
         {([
-          { id: 'featured' as VoiceFilter, label: '🌟 精選推薦' },
-          { id: 'all' as VoiceFilter, label: `全部 (${GEMINI_VOICES.length})` },
-          { id: '女聲' as VoiceFilter, label: `👩 女聲 (${femaleCount})` },
-          { id: '男聲' as VoiceFilter, label: `👨 男聲 (${maleCount})` },
+          { id: 'featured' as VoiceFilter, label: t.voicePicker.featured },
+          { id: 'all' as VoiceFilter, label: t.voicePicker.all(GEMINI_VOICES.length) },
+          { id: '女聲' as VoiceFilter, label: t.voicePicker.female(femaleCount) },
+          { id: '男聲' as VoiceFilter, label: t.voicePicker.male(maleCount) },
         ]).map((tab) => (
           <button
             key={tab.id}
@@ -92,7 +94,9 @@ const VoicePickerGrid: React.FC<VoicePickerGridProps> = ({
               <span className="text-base shrink-0" aria-hidden="true">{v.gender === '女聲' ? '👩' : '👨'}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate">{v.label}</p>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 truncate">{v.style}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 truncate">
+                  {getLocalizedVoiceStyle(v.style, settings.language)}
+                </p>
               </div>
             </button>
           );

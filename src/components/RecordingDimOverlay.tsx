@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSettings } from '../contexts/SettingsContext';
 import CookingFlameAnimation from './CookingFlameAnimation';
 
 interface RecordingDimOverlayProps {
@@ -25,6 +26,7 @@ const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
   variant = 'cooking',
   onDimChange,
 }) => {
+  const { t } = useSettings();
   const [isDimmed, setIsDimmed] = useState(false);
   const isDimmedRef = useRef(false);
   isDimmedRef.current = isDimmed;
@@ -119,7 +121,7 @@ const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
       }}
       role="button"
       tabIndex={0}
-      aria-label="省電暗屏中，點擊螢幕即可喚醒"
+      aria-label={t.dimOverlay.ariaWake}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
           e.preventDefault();
@@ -153,7 +155,7 @@ const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
 
         <div className="pt-4">
           <span className="inline-block px-5 py-2.5 rounded-full border border-zinc-700 bg-zinc-950/95 text-base font-medium text-zinc-200">
-            輕觸螢幕任意處恢復正常亮度
+            {t.dimOverlay.wakeHint}
           </span>
         </div>
       </div>

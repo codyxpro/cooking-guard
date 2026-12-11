@@ -1,19 +1,26 @@
 import React, { useState } from 'react';
 import { ElderTextSize, useSettings } from '../contexts/SettingsContext';
 import {
-  MOVEMENT_DISTANCE_OPTIONS,
+  MovementSensitivityMeters,
   useCookingGuard,
 } from '../contexts/CookingGuardContext';
+import { LANGUAGE_OPTIONS } from '../i18n/translations';
 import { parseApiKeys, testGeminiLiveConnection } from '../utils/liveHelpers';
-import { findVoiceOption } from '../utils/voices';
+import {
+  findVoiceOption,
+  getLocalizedVoiceGender,
+  getLocalizedVoiceStyle,
+} from '../utils/voices';
 import VoicePickerGrid from './VoicePickerGrid';
 
 interface SettingsViewProps {
   onBack: () => void;
 }
 
+const DISTANCE_TIERS: MovementSensitivityMeters[] = [50, 80, 150];
+
 const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
-  const { settings, effectiveApiKey, updateSettings } = useSettings();
+  const { settings, effectiveApiKey, t, displayAppName, updateSettings } = useSettings();
   const {
     taskPresets,
     updateTaskPreset,
@@ -54,7 +61,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
 
   const activeVoiceOption = findVoiceOption(selectedVoiceName);
   const activeVoiceText = activeVoiceOption
-    ? `${activeVoiceOption.label}（${activeVoiceOption.gender}・${activeVoiceOption.style}）`
+    ? `${activeVoiceOption.label} (${getLocalizedVoiceGender(activeVoiceOption.gender, settings.language)} · ${getLocalizedVoiceStyle(activeVoiceOption.style, settings.language)})`
     : selectedVoiceName;
 
   const handlePasteKeys = (e: React.ClipboardEvent<HTMLInputElement>) => {
@@ -76,7 +83,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
   const handleTestLive = async () => {
     setIsTestingConn(true);
     setTestResult(null);
-    const res = await testGeminiLiveConnection(effectiveApiKey, settings.geminiLiveModel);
+    const res = await testGeminiLiveConnection(
+      effectiveApiKey,
+      settings.geminiLiveModel,
+      settings.language
+    );
     setTestResult(res);
     setIsTestingConn(false);
   };
@@ -91,21 +102,56 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
           className="min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border border-zinc-300 dark:border-zinc-700 text-sm sm:text-base font-bold text-content transition-colors flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
         >
           <span aria-hidden="true">←</span>
-          <span>返回使用畫面</span>
+          <span>{t.settings.backBtn}</span>
         </button>
         <h1 className="text-lg sm:text-2xl font-extrabold text-content flex items-center gap-1.5 truncate">
           <span aria-hidden="true">⚙️</span>
-          <span className="truncate">家屬與系統設定</span>
+          <span className="truncate">{t.settings.title}</span>
         </h1>
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-5 pb-6">
+        {/* Section 0: Language Switcher */}
+        <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-md space-y-3">
+          <h2 className="text-lg font-bold text-content flex items-center gap-2">
+            <span aria-hidden="true">🌐</span>
+            <span>{t.settings.languageSectionTitle}</span>
+          </h2>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-snug">
+            {t.settings.languageHint}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {LANGUAGE_OPTIONS.map((opt) => {
+              const active = settings.language === opt.code;
+              return (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => {
+                    updateSettings({ language: opt.code });
+                    setTestResult(null);
+                  }}
+                  aria-pressed={active}
+                  className={`min-h-[48px] px-3 py-2 rounded-xl border-2 text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+                    active
+                      ? 'bg-amber-500/20 border-amber-500 text-content shadow-sm'
+                      : 'bg-background border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40'
+                  }`}
+                >
+                  <span aria-hidden="true">{opt.flag}</span>
+                  <span className="truncate">{opt.nativeLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Section 1: Voice & Gemini API */}
         <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-md space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-content flex items-center gap-2">
               <span aria-hidden="true">🗣️</span>
-              <span>提醒人聲與 AI 語音設定</span>
+              <span>{t.settings.voiceSectionTitle}</span>
             </h2>
             <span
               className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${
@@ -114,27 +160,25 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                   : 'bg-zinc-500/10 border-zinc-400/40 text-zinc-700 dark:text-zinc-300'
               }`}
             >
-              {hasApiKey ? '✨ AI 30款真人聲線啟用中' : '📢 系統內建語音模式'}
+              {hasApiKey ? t.settings.voiceBadgeAi : t.settings.voiceBadgeSystem}
             </span>
           </div>
 
           {!hasApiKey ? (
             <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-sm text-amber-900 dark:text-amber-200 leading-relaxed space-y-1">
-              <p className="font-bold">為什麼目前聽起來像系統機器音？</p>
-              <p>
-                本專案為獨立運作版本，尚未填入 <strong>Gemini API Key</strong> 時，會使用瀏覽器內建中文語音（不同手機／電腦音質差異較大）。請在下方填入您的 Gemini API Key，即可恢復 <strong>30 款自然真人語音</strong>！
-              </p>
+              <p className="font-bold">{t.settings.noKeyTitle}</p>
+              <p>{t.settings.noKeyDesc}</p>
             </div>
           ) : (
             <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-sm text-emerald-800 dark:text-emerald-200">
-              ✅ 已偵測 {effectiveKeys.length} 組可用 Key{usingEnvKeyOnly ? '（由環境變數提供）' : ''}，目前選定人聲：<strong>{activeVoiceText}</strong>
+              {t.settings.hasKeyDesc(effectiveKeys.length, activeVoiceText, usingEnvKeyOnly)}
             </div>
           )}
 
           {/* API Key Input */}
           <div className="space-y-2">
             <label htmlFor="gemini-api-key-input" className="text-sm font-bold text-content block">
-              Google Gemini API Key（貼上即可恢復 AI 真人聲線）
+              {t.settings.apiKeyLabel}
             </label>
             <div className="relative">
               <input
@@ -143,14 +187,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                 value={settings.geminiApiKey}
                 onChange={(e) => updateSettings({ geminiApiKey: e.target.value })}
                 onPaste={handlePasteKeys}
-                placeholder="AIza... (支援逗號或換行貼上多組做自動備援)"
+                placeholder={t.settings.apiKeyPlaceholder}
                 className="w-full min-h-[48px] bg-background dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl pl-3.5 pr-20 py-2.5 text-sm font-mono text-content focus:outline-none focus:border-amber-500"
               />
               <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setShowKey((s) => !s)}
-                  aria-label={showKey ? '隱藏 Key' : '顯示 Key'}
+                  aria-label={showKey ? t.settings.hideKeyAria : t.settings.showKeyAria}
                   className="min-h-[36px] min-w-[36px] px-2 text-sm text-zinc-500 hover:text-content rounded-lg"
                 >
                   {showKey ? '🙈' : '👁️'}
@@ -159,7 +203,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                   <button
                     type="button"
                     onClick={() => updateSettings({ geminiApiKey: '' })}
-                    aria-label="清除 Key"
+                    aria-label={t.settings.clearKeyAria}
                     className="min-h-[36px] min-w-[36px] px-2 text-sm text-zinc-500 hover:text-red-500 rounded-lg"
                   >
                     ✕
@@ -171,7 +215,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <div>
                 <label htmlFor="gemini-live-model" className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 block mb-1">
-                  AI 語音模型 (Live API)
+                  {t.settings.liveModelLabel}
                 </label>
                 <select
                   id="gemini-live-model"
@@ -179,8 +223,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                   onChange={(e) => updateSettings({ geminiLiveModel: e.target.value })}
                   className="w-full min-h-[44px] bg-background dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm text-content focus:outline-none focus:border-amber-500"
                 >
-                  <option value="gemini-3.8-live">Gemini 3.8 Live ⚡ 即時語音（推薦）</option>
-                  <option value="gemini-3.8-live-extended-thinking">Gemini 3.8 Live 🧠 深度推理</option>
+                  <option value="gemini-3.8-live">Gemini 3.8 Live ⚡</option>
+                  <option value="gemini-3.8-live-extended-thinking">Gemini 3.8 Live 🧠</option>
                   <option value="gemini-3.1-flash-live-preview">Gemini 3.1 Flash Live Preview</option>
                   <option value="gemini-2.5-flash-native-audio-preview-12-2025">Gemini 2.5 Flash Native Audio</option>
                 </select>
@@ -192,7 +236,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                   disabled={isTestingConn}
                   className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-background hover:bg-amber-500/10 border border-zinc-300 dark:border-zinc-700 text-sm font-bold text-content transition-colors disabled:opacity-50"
                 >
-                  {isTestingConn ? '⏳ 測試連線中...' : '🔌 測試 AI 語音連線'}
+                  {isTestingConn ? t.settings.testingConnBtn : t.settings.testConnBtn}
                 </button>
               </div>
             </div>
@@ -213,12 +257,12 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                       updateSettings({ geminiLiveModel: testResult.workingModel });
                       setTestResult({
                         success: true,
-                        message: `已自動切換至可用備援模型：${testResult.workingModel}`,
+                        message: t.settings.switchedModelMsg(testResult.workingModel!),
                       });
                     }}
                     className="min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold"
                   >
-                    一鍵改用 {testResult.workingModel}
+                    {t.settings.switchModelBtn(testResult.workingModel)}
                   </button>
                 )}
               </div>
@@ -228,9 +272,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
           {/* 30 Voices Grid */}
           <div className="space-y-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-content">選擇提醒人聲（30 款 AI 聲線）</span>
+              <span className="text-sm font-bold text-content">{t.settings.pickVoiceTitle}</span>
               <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
-                目前：{activeVoiceText}
+                {t.settings.currentVoiceLabel(activeVoiceText)}
               </span>
             </div>
             <VoicePickerGrid
@@ -246,7 +290,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
           <div className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="caller-name-input" className="text-sm font-bold text-content shrink-0">
-                👤 提醒稱呼：
+                {t.settings.callerLabel}
               </label>
               <input
                 id="caller-name-input"
@@ -254,7 +298,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                 maxLength={16}
                 value={callerName}
                 onChange={(e) => saveCallerName(e.target.value)}
-                placeholder="例：媽媽、阿嬤、爸爸"
+                placeholder={t.settings.callerPlaceholder}
                 className="min-w-0 flex-1 min-h-[44px] bg-background dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm text-content placeholder:text-zinc-500 focus:outline-none focus:border-amber-500"
               />
               <button
@@ -266,7 +310,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                     : 'bg-background border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
                 }`}
               >
-                不稱呼
+                {t.settings.noCallerBtn}
               </button>
             </div>
 
@@ -276,7 +320,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
               disabled={isTestingVoice}
               className="w-full min-h-[50px] px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-amber-900 dark:text-amber-200 text-base font-bold transition-colors disabled:opacity-60"
             >
-              {isTestingVoice ? '⏳ 正在載入試聽語音...' : '🔊 試聽目前提醒聲音（三連提示音＋人聲）'}
+              {isTestingVoice ? t.settings.previewingVoiceBtn : t.settings.previewVoiceBtn}
             </button>
 
             {previewVoiceNotice && (
@@ -292,14 +336,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-content flex items-center gap-2">
               <span aria-hidden="true">🍲</span>
-              <span>料理情境卡片自訂</span>
+              <span>{t.settings.presetsSectionTitle}</span>
             </h2>
             <button
               type="button"
               onClick={resetTaskPresets}
               className="min-h-[38px] px-3 py-1 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:border-amber-500/50"
             >
-              重設預設值
+              {t.settings.resetPresetsBtn}
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -311,10 +355,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                 <span className="text-2xl shrink-0" aria-hidden="true">{task.icon}</span>
                 <input
                   type="text"
-                  maxLength={12}
+                  maxLength={18}
                   value={task.label}
                   onChange={(e) => updateTaskPreset(task.id, e.target.value, task.defaultMinutes)}
-                  aria-label={`${task.label} 名稱`}
+                  aria-label={task.label}
                   className="min-w-0 flex-1 min-h-[40px] bg-transparent border-b border-zinc-300 dark:border-zinc-700 px-1 py-1 text-base font-medium text-content focus:outline-none focus:border-amber-500"
                 />
                 <input
@@ -323,10 +367,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                   max={180}
                   value={task.defaultMinutes}
                   onChange={(e) => updateTaskPreset(task.id, task.label, Number(e.target.value) || 1)}
-                  aria-label={`${task.label} 預設分鐘`}
+                  aria-label={`${task.label} (${t.settings.minShort})`}
                   className="w-16 min-h-[40px] bg-background dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-2 py-1 text-base font-mono font-bold text-content text-center focus:outline-none focus:border-amber-500"
                 />
-                <span className="text-sm text-zinc-500 shrink-0">分</span>
+                <span className="text-sm text-zinc-500 shrink-0">{t.settings.minShort}</span>
               </div>
             ))}
           </div>
@@ -336,7 +380,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
         <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-md space-y-4">
           <h2 className="text-lg font-bold text-content flex items-center gap-2">
             <span aria-hidden="true">🛡️</span>
-            <span>安全防護與提醒規則</span>
+            <span>{t.settings.safetySectionTitle}</span>
           </h2>
 
           {/* GPS Movement Guard */}
@@ -344,10 +388,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
             <label htmlFor="setting-movement-guard" className="flex items-start justify-between gap-3 cursor-pointer">
               <div className="min-w-0">
                 <p className="text-base font-bold text-content">
-                  📍 離家移動警示（&ge; {movementDistanceMeters} 公尺複測急響）
+                  {t.settings.gpsTitle(movementDistanceMeters)}
                 </p>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
-                  開火時記錄位置；拿手機離開超過設定距離並經 2.5 秒複測確認即響起警報
+                  {t.settings.gpsDesc}
                 </p>
               </div>
               <input
@@ -361,13 +405,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
 
             {enableMovementGuard && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {MOVEMENT_DISTANCE_OPTIONS.map((opt) => {
-                  const selected = movementDistanceMeters === opt.meters;
+                {DISTANCE_TIERS.map((meters) => {
+                  const selected = movementDistanceMeters === meters;
+                  const opt = t.distanceOptions[meters];
                   return (
                     <button
-                      key={opt.meters}
+                      key={meters}
                       type="button"
-                      onClick={() => savePreferredDistance(opt.meters)}
+                      onClick={() => savePreferredDistance(meters)}
                       className={`p-2.5 rounded-xl border text-left transition-all ${
                         selected
                           ? 'bg-amber-500/15 border-amber-500/70 text-content font-bold'
@@ -388,10 +433,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
             <label htmlFor="setting-midway-checkin" className="flex items-start justify-between gap-3 cursor-pointer">
               <div className="min-w-0">
                 <p className="text-base font-bold text-content">
-                  🔁 中途溫馨關切（每 {midwayIntervalMinutes} 分鐘輕聲提醒）
+                  {t.settings.midwayTitle(midwayIntervalMinutes)}
                 </p>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
-                  燉湯或滷味期間定時口頭叮嚀看一下火候與水量
+                  {t.settings.midwayDesc}
                 </p>
               </div>
               <input
@@ -419,13 +464,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                         : 'bg-background border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
-                    {mins}分
+                    {mins}{t.settings.minShort}
                   </button>
                 ))}
               </div>
               <div className="flex items-center gap-2">
                 <label htmlFor="midway-custom-mins" className="text-sm text-zinc-600 dark:text-zinc-400">
-                  自訂間隔：
+                  {t.settings.customIntervalLabel}
                 </label>
                 <input
                   id="midway-custom-mins"
@@ -439,7 +484,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                   }}
                   className="w-20 min-h-[44px] bg-background dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-2.5 py-1 text-base font-mono text-content text-center focus:outline-none focus:border-amber-500"
                 />
-                <span className="text-sm text-zinc-500">分鐘（1～60）</span>
+                <span className="text-sm text-zinc-500">{t.settings.minutesRangeLabel}</span>
               </div>
             </div>
           </div>
@@ -453,12 +498,12 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
           >
             <div className="min-w-0">
               <p className="text-base font-bold text-content">
-                🎙️ 語音聲控解除（說「我關火了 / 解除警報」）
+                {t.settings.voiceDismissTitle}
               </p>
               <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
                 {voiceSupported
-                  ? '濕手不需碰螢幕，直接說出「我關火了」、「煮好了」或「解除」即可取消提醒'
-                  : '此瀏覽器不支援背景語音辨識（建議使用 Chrome / Safari），將僅顯示按鈕解除'}
+                  ? t.settings.voiceDismissDescSupported
+                  : t.settings.voiceDismissDescUnsupported}
               </p>
             </div>
             <input
@@ -473,7 +518,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
 
           {/* Auto-Dim */}
           <div className="p-3.5 rounded-2xl bg-background/70 border border-zinc-200 dark:border-zinc-800 space-y-2">
-            <span className="text-base font-bold text-content block">🌙 自動省電暗屏延遲時間</span>
+            <span className="text-base font-bold text-content block">{t.settings.autoDimTitle}</span>
             <div className="grid grid-cols-4 gap-2">
               {([5, 10, 30, 0] as const).map((sec) => (
                 <button
@@ -486,7 +531,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                       : 'bg-background border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
                   }`}
                 >
-                  {sec === 0 ? '關閉' : `${sec} 秒`}
+                  {sec === 0 ? t.settings.autoDimOff : t.settings.autoDimSec(sec)}
                 </button>
               ))}
             </div>
@@ -497,26 +542,26 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
         <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-md space-y-4">
           <h2 className="text-lg font-bold text-content flex items-center gap-2">
             <span aria-hidden="true">🎨</span>
-            <span>畫面外觀與長輩字體設定</span>
+            <span>{t.settings.appearanceSectionTitle}</span>
           </h2>
 
           <div className="space-y-1.5">
             <label htmlFor="settings-app-name" className="text-sm font-bold text-content block">
-              應用程式顯示名稱
+              {t.settings.appNameLabel}
             </label>
             <input
               id="settings-app-name"
               type="text"
-              maxLength={24}
+              maxLength={28}
               value={settings.appName}
               onChange={(e) => updateSettings({ appName: e.target.value })}
-              placeholder="煮食看火守護"
+              placeholder={displayAppName}
               className="w-full min-h-[46px] bg-background dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-base text-content focus:outline-none focus:border-amber-500"
             />
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-sm font-bold text-content block">畫面外觀主題</span>
+            <span className="text-sm font-bold text-content block">{t.settings.themeLabel}</span>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -527,7 +572,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                     : 'bg-background border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
                 }`}
               >
-                🌙 深色護眼模式
+                {t.settings.themeDark}
               </button>
               <button
                 type="button"
@@ -538,17 +583,17 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                     : 'bg-background border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
                 }`}
               >
-                ☀️ 亮色清晰模式
+                {t.settings.themeLight}
               </button>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-sm font-bold text-content block">使用介面字體大小</span>
+            <span className="text-sm font-bold text-content block">{t.settings.textSizeLabel}</span>
             <div className="grid grid-cols-2 gap-2.5">
               {([
-                { id: 'large' as ElderTextSize, label: '🅰️ 標準大字（推薦）' },
-                { id: 'xlarge' as ElderTextSize, label: '🔠 特大護眼字體' },
+                { id: 'large' as ElderTextSize, label: t.settings.textSizeLarge },
+                { id: 'xlarge' as ElderTextSize, label: t.settings.textSizeXLarge },
               ]).map((opt) => (
                 <button
                   key={opt.id}
@@ -572,7 +617,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
           onClick={onBack}
           className="w-full min-h-[58px] py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white text-lg font-extrabold shadow-lg transition-colors"
         >
-          ✅ 完成設定並返回使用畫面
+          {t.settings.doneBtn}
         </button>
       </div>
     </div>

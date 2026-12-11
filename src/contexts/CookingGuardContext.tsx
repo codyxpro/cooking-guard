@@ -1,14 +1,22 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GoogleGenAI, LiveServerMessage, Modality } from '@google/genai';
 import { useSettings } from './SettingsContext';
 import { useWakeLock } from '../hooks/useWakeLock';
+import {
+  AppLanguage,
+  getLanguageMeta,
+  isAiAlarmEchoForLang,
+  isVoiceDismissCommandForLang,
+  TRANSLATIONS,
+} from '../i18n/translations';
 import { base64ToBytes, decodeAudioData } from '../utils/audioUtils';
 import { getLiveModelCandidates, parseApiKeys } from '../utils/liveHelpers';
 import { getCachedVoicePcm, setCachedVoicePcm } from '../utils/voiceAudioCache';
 import {
   DEFAULT_COOKING_GUARD_VOICE,
   findVoiceOption,
+  getLocalizedVoiceStyle,
   loadCookingGuardVoice,
   saveCookingGuardVoice,
 } from '../utils/voices';
@@ -27,10 +35,11 @@ const COOKING_PRESETS_KEY = 'cooking_guard_presets_v1';
 const MAX_INITIAL_ACCURACY_METERS = 85;
 
 export type CookTaskPreset = {
-  id: string;
+  id: 'soup' | 'stew' | 'boil' | 'fry';
   label: string;
   icon: string;
   defaultMinutes: number;
+  customLabel?: boolean;
 };
 
 export const DEFAULT_COOK_TASK_PRESETS: CookTaskPreset[] = [
@@ -39,6 +48,13 @@ export const DEFAULT_COOK_TASK_PRESETS: CookTaskPreset[] = [
   { id: 'boil', label: '燒開水', icon: '🫖', defaultMinutes: 5 },
   { id: 'fry', label: '煎煮 / 炒菜', icon: '🍳', defaultMinutes: 8 },
 ];
+
+const BUILT_IN_PRESET_LABELS_BY_ID: Record<CookTaskPreset['id'], Set<string>> = {
+  soup: new Set(Object.values(TRANSLATIONS).map((b) => b.presets.soup)),
+  stew: new Set(Object.values(TRANSLATIONS).map((b) => b.presets.stew)),
+  boil: new Set(Object.values(TRANSLATIONS).map((b) => b.presets.boil)),
+  fry: new Set(Object.values(TRANSLATIONS).map((b) => b.presets.fry)),
+};
 
 export type MovementSensitivityMeters = 50 | 80 | 150;
 
@@ -88,14 +104,17 @@ const loadTaskPresets = (): CookTaskPreset[] => {
     }
     return DEFAULT_COOK_TASK_PRESETS.map((def, idx) => {
       const candidate = parsed[idx];
-      const label = typeof candidate?.label === 'string' && candidate.label.trim()
-        ? candidate.label.trim().slice(0, 12)
-        : def.label;
+      const rawLabel = typeof candidate?.label === 'string' ? candidate.label.trim().slice(0, 18) : '';
+      const isCustom =
+        typeof candidate?.customLabel === 'boolean'
+          ? candidate.customLabel
+          : Boolean(rawLabel && !BUILT_IN_PRESET_LABELS_BY_ID[def.id].has(rawLabel));
+      const label = rawLabel || def.label;
       const mins = Number(candidate?.defaultMinutes);
       const defaultMinutes = Number.isFinite(mins) && mins >= 1 && mins <= 180
         ? Math.round(mins)
         : def.defaultMinutes;
-      return { ...def, label, defaultMinutes };
+      return { ...def, label, defaultMinutes, customLabel: isCustom };
     });
   } catch {
     return DEFAULT_COOK_TASK_PRESETS;
@@ -157,26 +176,44 @@ const loadPreferredSelectedTask = (presets: CookTaskPreset[]): string => {
   return presets[0]?.id || 'soup';
 };
 
-/** Score SpeechSynthesis voices so Natural/Online zh-TW voices beat legacy robotic SAPI voices. */
-const pickBestChineseSpeechVoice = (voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined => {
-  const zhVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('zh') || v.lang.toLowerCase().includes('cmn'));
-  if (zhVoices.length === 0) return undefined;
+/** Score SpeechSynthesis voices so Natural/Online voices matching the active language come first. */
+const pickBestSpeechVoice = (
+  voices: SpeechSynthesisVoice[],
+  appLang: AppLanguage
+): SpeechSynthesisVoice | undefined => {
+  const prefix = appLang === 'zh-TW' ? 'zh' : appLang;
+  const langVoices = voices.filter((v) => {
+    const l = v.lang.toLowerCase();
+    if (appLang === 'zh-TW') return l.startsWith('zh') || l.includes('cmn');
+    if (appLang === 'id') return l.startsWith('id') || l.startsWith('in');
+    return l.startsWith(prefix);
+  });
+  if (langVoices.length === 0) return undefined;
 
   const scoreVoice = (v: SpeechSynthesisVoice): number => {
     const lang = v.lang.toLowerCase();
     const name = v.name.toLowerCase();
     let score = 0;
-    if (lang.includes('zh-tw') || lang.includes('zh_tw') || lang.includes('hant-tw')) score += 100;
-    else if (lang.includes('zh-hk')) score += 40;
-    else score += 20;
+    if (appLang === 'zh-TW') {
+      if (lang.includes('zh-tw') || lang.includes('zh_tw') || lang.includes('hant-tw')) score += 100;
+      else if (lang.includes('zh-hk')) score += 40;
+      else score += 20;
+    } else if (appLang === 'en') {
+      if (lang === 'en-us' || lang === 'en-gb') score += 80;
+      else score += 40;
+    } else {
+      score += 80;
+    }
 
-    if (/natural|online|neural|hsiaochen|hsiaoyu|yunjhe|google|meijia|sinji/.test(name)) score += 80;
+    if (/natural|online|neural|hsiaochen|hsiaoyu|yunjhe|google|meijia|sinji|kyoko|nanami|keita|aria|jenny|guy|gadis|ardi|hoaimy|namminh/.test(name)) {
+      score += 80;
+    }
     if (/hanhan|zhiwei|yating|desktop/.test(name)) score -= 50;
     if (!v.localService) score += 15;
     return score;
   };
 
-  return [...zhVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+  return [...langVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
 };
 
 const loadCookingCallerName = (): string => {
@@ -186,35 +223,6 @@ const loadCookingCallerName = (): string => {
   } catch {
     return '';
   }
-};
-
-const isAiAlarmEcho = (rawTranscript: string): boolean => {
-  const text = rawTranscript.replace(/\s+/g, '');
-  return /(?:提醒您|緊急提醒|偵測到手機移動|到達預設時間|確認爐台火源|檢查家中爐火|溫馨提醒|已經拿著手機離開廚房|端鍋時?記得小心燙)/.test(
-    text
-  );
-};
-
-const isVoiceDismissCommand = (rawTranscript: string, isAlarmActive = false): boolean => {
-  const text = rawTranscript.replace(/\s+/g, '');
-  if (!text) return false;
-  if (isAiAlarmEcho(text)) return false;
-  if (/還沒|還未|沒關|未關|不要關|別關|忘記關|沒辦法關|尚未關|先不要|等一下|还没|没关|不要关|别关/.test(text)) {
-    return false;
-  }
-  if (
-    /(?:已經|我|都|剛|剛剛|剛才|已经|刚)?(?:關火|關瓦斯|瓦斯關|火關|關爐|關好了|關掉了|解除了|煮好了|煮完了|关火|关瓦斯|关好了|关掉了|解除了|煮好了)/.test(text) ||
-    /解除/.test(text) ||
-    /(?:關閉|停止|取消|關掉|关闭|关掉)(?:看火|守護|警報|提醒|倒數|計時)/.test(text)
-  ) {
-    return true;
-  }
-  if (isAlarmActive) {
-    return /(?:^|，|。)(?:我)?(?:關了|關掉|好了|停止|關閉|收到|知道了|可以了|停|安靜|关了|好了|关闭)(?:了|啦|囉|喔)?$/.test(
-      text
-    );
-  }
-  return false;
 };
 
 const concatUint8Chunks = (chunks: Uint8Array[]): Uint8Array => {
@@ -236,11 +244,13 @@ const synthesizeBatchWithGeminiLive = (params: {
   apiKey: string;
   modelName: string;
   voiceName: string;
+  systemInstruction: string;
+  readPrompt: (text: string) => string;
   items: Array<{ key: VoiceScriptKey; text: string }>;
   isCancelled: () => boolean;
   onClipReady?: (key: VoiceScriptKey, pcm: Uint8Array) => void;
 }): Promise<{ pcmByKey: Map<VoiceScriptKey, Uint8Array>; errorReason?: string }> => {
-  const { apiKey, modelName, voiceName, items, isCancelled, onClipReady } = params;
+  const { apiKey, modelName, voiceName, systemInstruction, readPrompt, items, isCancelled, onClipReady } = params;
   return new Promise((resolve) => {
     const pcmByKey = new Map<VoiceScriptKey, Uint8Array>();
     if (items.length === 0 || isCancelled()) {
@@ -349,7 +359,7 @@ const synthesizeBatchWithGeminiLive = (params: {
               role: 'user',
               parts: [
                 {
-                  text: `請用親切自然、像家人在廚房旁叮嚀的台灣國語口吻，原原本本唸出以下這句話（勿加開場白或回答）：\n「${items[idx].text}」`,
+                  text: readPrompt(items[idx].text),
                 },
               ],
             },
@@ -376,8 +386,7 @@ const synthesizeBatchWithGeminiLive = (params: {
           speechConfig: {
             voiceConfig: { prebuiltVoiceConfig: { voiceName } },
           },
-          systemInstruction:
-            '你是溫柔體貼的居家安全守護夥伴。當使用者請你唸出提醒台詞時，請直接用自然、溫暖、富有人情味的台灣國語（zh-TW）真人語氣唸出引號內的內容即可，絕對不要多說「好的」、「沒問題」或任何多餘字句。',
+          systemInstruction,
         },
         callbacks: {
           onopen: async () => {
@@ -559,10 +568,18 @@ export const useCookingGuard = (): CookingGuardContextValue => {
 };
 
 export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { settings, effectiveApiKey } = useSettings();
-  const { requestWakeLock, releaseWakeLock } = useWakeLock(settings.appName);
+  const { settings, effectiveApiKey, t, displayAppName } = useSettings();
+  const { requestWakeLock, releaseWakeLock } = useWakeLock(displayAppName);
 
-  const [taskPresets, setTaskPresets] = useState<CookTaskPreset[]>(() => loadTaskPresets());
+  const [rawTaskPresets, setRawTaskPresets] = useState<CookTaskPreset[]>(() => loadTaskPresets());
+  const taskPresets = useMemo<CookTaskPreset[]>(
+    () =>
+      rawTaskPresets.map((item) => ({
+        ...item,
+        label: item.customLabel ? item.label : t.presets[item.id] || item.label,
+      })),
+    [rawTaskPresets, t]
+  );
   const [selectedTaskId, setSelectedTaskIdState] = useState<string>(() => loadPreferredSelectedTask(loadTaskPresets()));
   const [targetMinutes, setTargetMinutes] = useState<number>(() =>
     loadClampedNumber(COOKING_DEFAULT_MINS_KEY, 10, 1, 180)
@@ -600,10 +617,14 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const alarmReasonRef = useRef<AlarmReason>(null);
   const selectedVoiceNameRef = useRef(selectedVoiceName);
   const callerNameRef = useRef(callerName);
+  const languageRef = useRef<AppLanguage>(settings.language);
+  const tRef = useRef(t);
   isRunningRef.current = isRunning;
   alarmReasonRef.current = alarmReason;
   selectedVoiceNameRef.current = selectedVoiceName;
   callerNameRef.current = callerName;
+  languageRef.current = settings.language;
+  tRef.current = t;
 
   const startedAtRef = useRef<number>(0);
   const endAtRef = useRef<number>(0);
@@ -636,13 +657,19 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
     dismiss: AudioBuffer | null;
   }>({ timeout: null, moved: null, midway: null, dismiss: null });
 
-  const activeTask = taskPresets.find((t) => t.id === selectedTaskId) || taskPresets[0];
+  const activeTask = taskPresets.find((pt) => pt.id === selectedTaskId) || taskPresets[0];
 
   const updateTaskPreset = (id: string, label: string, defaultMinutes: number) => {
-    const cleanLabel = label.trim().slice(0, 12) || DEFAULT_COOK_TASK_PRESETS.find((t) => t.id === id)?.label || '自訂料理';
+    const typedId = id as CookTaskPreset['id'];
+    const localizedDefault = t.presets[typedId] || DEFAULT_COOK_TASK_PRESETS.find((d) => d.id === id)?.label || '';
+    const trimmed = label.trim().slice(0, 18);
+    const isCustom = Boolean(trimmed && !BUILT_IN_PRESET_LABELS_BY_ID[typedId]?.has(trimmed));
+    const cleanLabel = trimmed || localizedDefault;
     const clampedMins = Math.max(1, Math.min(180, Math.round(defaultMinutes || 5)));
-    setTaskPresets((prev) => {
-      const next = prev.map((t) => (t.id === id ? { ...t, label: cleanLabel, defaultMinutes: clampedMins } : t));
+    setRawTaskPresets((prev) => {
+      const next = prev.map((pt) =>
+        pt.id === id ? { ...pt, label: cleanLabel, defaultMinutes: clampedMins, customLabel: isCustom } : pt
+      );
       try {
         localStorage.setItem(COOKING_PRESETS_KEY, JSON.stringify(next));
       } catch {
@@ -656,13 +683,13 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   const resetTaskPresets = () => {
-    setTaskPresets(DEFAULT_COOK_TASK_PRESETS);
+    setRawTaskPresets(DEFAULT_COOK_TASK_PRESETS);
     try {
       localStorage.removeItem(COOKING_PRESETS_KEY);
     } catch {
       // Ignore
     }
-    const matched = DEFAULT_COOK_TASK_PRESETS.find((t) => t.id === selectedTaskId);
+    const matched = DEFAULT_COOK_TASK_PRESETS.find((pt) => pt.id === selectedTaskId);
     if (matched) {
       savePreferredMinutes(matched.defaultMinutes);
     }
@@ -731,7 +758,8 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const resolveGreetingPrefix = (): string => {
     const clean = callerNameRef.current.trim();
-    return clean ? `${clean}，` : '';
+    if (!clean) return '';
+    return languageRef.current === 'zh-TW' || languageRef.current === 'ja' ? `${clean}、` : `${clean}, `;
   };
 
   const savePreferredVoiceDismiss = (enabled: boolean) => {
@@ -771,7 +799,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const startVoiceDismissListener = useCallback(() => {
     const RecognitionCtor = getSpeechRecognitionConstructor();
     if (!RecognitionCtor) {
-      setVoiceListenStatusText('🔇 此瀏覽器不支援語音辨識，請改用綠色按鈕解除');
+      setVoiceListenStatusText(tRef.current.runtime.voiceUnsupported);
       return;
     }
 
@@ -781,15 +809,16 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const launch = () => {
       if (!shouldKeepListeningRef.current) return;
       try {
+        const activeLang = languageRef.current;
         const rec = new RecognitionCtor();
-        rec.lang = 'zh-TW';
+        rec.lang = getLanguageMeta(activeLang).speechRecognitionLang;
         rec.continuous = true;
         rec.interimResults = true;
         rec.maxAlternatives = 3;
 
         rec.onstart = () => {
           if (shouldKeepListeningRef.current) {
-            setVoiceListenStatusText('🎙️ 語音解除待命中：可隨時說「我關火了」或「解除警報」');
+            setVoiceListenStatusText(tRef.current.runtime.voiceListening);
           }
         };
 
@@ -806,16 +835,14 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
               const transcript = String(result[j]?.transcript || '').trim();
               if (!transcript) continue;
               if (!latestSnippet) latestSnippet = transcript;
-              if (isVoiceDismissCommand(transcript, alarmReasonRef.current !== null)) {
+              if (isVoiceDismissCommandForLang(transcript, languageRef.current, alarmReasonRef.current !== null)) {
                 confirmDismissRef.current('voice', transcript);
                 return;
               }
             }
           }
-          if (latestSnippet && !isAiAlarmEcho(latestSnippet)) {
-            setVoiceListenStatusText(
-              `🎙️ 已聽到：「${latestSnippet.slice(0, 18)}」（請說「我關火了」或「解除」）`
-            );
+          if (latestSnippet && !isAiAlarmEchoForLang(latestSnippet, languageRef.current)) {
+            setVoiceListenStatusText(tRef.current.runtime.voiceHeard(latestSnippet.slice(0, 20)));
           }
         };
 
@@ -823,7 +850,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
           const errCode = event?.error;
           if (errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') {
             shouldKeepListeningRef.current = false;
-            setVoiceListenStatusText('🎙️ 麥克風未授權，目前使用按鈕解除');
+            setVoiceListenStatusText(tRef.current.runtime.voiceMicDenied);
           }
         };
 
@@ -843,7 +870,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         rec.start();
       } catch {
         shouldKeepListeningRef.current = false;
-        setVoiceListenStatusText('🎙️ 目前環境無法啟用語音辨識，請改用按鈕解除');
+        setVoiceListenStatusText(tRef.current.runtime.voiceStartFailed);
       }
     };
 
@@ -921,14 +948,15 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         return;
       }
       window.speechSynthesis.cancel();
+      const activeLang = languageRef.current;
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'zh-TW';
+      utter.lang = getLanguageMeta(activeLang).speechRecognitionLang;
       utter.rate = 0.94;
       utter.pitch = 1.02;
       utter.volume = 1;
       const voices = window.speechSynthesis.getVoices();
-      const twVoice = pickBestChineseSpeechVoice(voices);
-      if (twVoice) utter.voice = twVoice;
+      const matchedVoice = pickBestSpeechVoice(voices, activeLang);
+      if (matchedVoice) utter.voice = matchedVoice;
       if (onDone) {
         utter.onend = finishOnce;
         utter.onerror = finishOnce;
@@ -1017,9 +1045,13 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       hasApiKey: boolean;
       fromCacheOnly: boolean;
     }> => {
+      const activeLang = languageRef.current;
+      const bundle = tRef.current;
       const activeVoiceName = selectedVoiceNameRef.current || DEFAULT_COOKING_GUARD_VOICE;
       const voiceOption = findVoiceOption(activeVoiceName);
-      const voiceLabel = voiceOption ? `${voiceOption.label}・${voiceOption.style}` : activeVoiceName;
+      const voiceLabel = voiceOption
+        ? `${voiceOption.label}・${getLocalizedVoiceStyle(voiceOption.style, activeLang)}`
+        : activeVoiceName;
 
       const itemTextByKey = new Map<VoiceScriptKey, string>();
       items.forEach((item) => itemTextByKey.set(item.key, item.text));
@@ -1073,6 +1105,8 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             apiKey: key,
             modelName,
             voiceName: activeVoiceName,
+            systemInstruction: bundle.voicePrompts.systemInstruction,
+            readPrompt: bundle.voicePrompts.readPrompt,
             items: [...missingItems],
             isCancelled,
             onClipReady: persistAndEmit,
@@ -1111,7 +1145,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   contents: [
                     {
                       role: 'user',
-                      parts: [{ text: `請用自然溫暖親切的台灣國語語氣朗讀：${item.text}` }],
+                      parts: [{ text: bundle.voicePrompts.ttsPrompt(item.text) }],
                     },
                   ],
                   config: {
@@ -1151,43 +1185,47 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       withVoiceDismiss: boolean
     ) => {
       const epoch = ++preloadEpochRef.current;
+      const activeLang = languageRef.current;
+      const bundle = tRef.current;
       const activeVoiceName = selectedVoiceNameRef.current || DEFAULT_COOKING_GUARD_VOICE;
       const voiceOption = findVoiceOption(activeVoiceName);
-      const voiceLabel = voiceOption ? `${voiceOption.label}・${voiceOption.style}` : activeVoiceName;
+      const voiceLabel = voiceOption
+        ? `${voiceOption.label}・${getLocalizedVoiceStyle(voiceOption.style, activeLang)}`
+        : activeVoiceName;
       const greeting = resolveGreetingPrefix();
 
       if (parseApiKeys(effectiveApiKey).length === 0) {
-        setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統中文語音」守護（免 Key 模式）');
+        setVoiceStatusText(bundle.runtime.voiceNoKeyMode);
         return;
       }
 
-      setVoiceStatusText(`⏳ 正在載入「${voiceLabel}」AI 真人語音中...`);
+      setVoiceStatusText(bundle.runtime.voiceLoading(voiceLabel));
 
       const scriptMap: Array<{ key: VoiceScriptKey; text: string }> = [
         {
           key: 'timeout',
-          text: `${greeting}提醒你喔！廚房的${taskLabel}已經到達預定時間了，快點過去檢查爐台火源並確認安全喔！`,
+          text: bundle.voicePrompts.timeoutScript(greeting, taskLabel),
         },
       ];
 
       if (withMovementGuard) {
         scriptMap.push({
           key: 'moved',
-          text: `${greeting}緊急提醒！偵測到你已經拿著手機離開廚房一段距離了，請立刻檢查家中爐火狀況或馬上折返！`,
+          text: bundle.voicePrompts.movedScript(greeting),
         });
       }
 
       if (withMidway) {
         scriptMap.push({
           key: 'midway',
-          text: `${greeting}溫馨提醒你，廚房的${taskLabel}還在加熱中，記得偶爾看一眼火候跟水量喔！`,
+          text: bundle.voicePrompts.midwayScript(greeting, taskLabel),
         });
       }
 
       if (withVoiceDismiss) {
         scriptMap.push({
           key: 'dismiss',
-          text: `${greeting}好的，已經幫你解除看火守護囉，端鍋子的時候記得小心燙喔！`,
+          text: bundle.voicePrompts.dismissScript(greeting),
         });
       }
 
@@ -1204,9 +1242,9 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             }
             voiceBuffersRef.current[key] = buffer;
             if (loadedCount === scriptMap.length) {
-              setVoiceStatusText(`🎙️ 已載入「${voiceLabel}」AI 真人語音`);
+              setVoiceStatusText(bundle.runtime.voiceLoaded(voiceLabel));
             } else {
-              setVoiceStatusText(`🎙️ 正在載入「${voiceLabel}」AI 真人語音 (${loadedCount}/${scriptMap.length})...`);
+              setVoiceStatusText(bundle.runtime.voiceLoadingProgress(voiceLabel, loadedCount, scriptMap.length));
             }
           })
           .catch(() => {});
@@ -1216,16 +1254,16 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const res = await fetchGeminiVoicePcm(scriptMap, isCancelled, handleClipReady);
         if (isCancelled()) return;
         if (!res.hasApiKey) {
-          setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統中文語音」雙重提醒');
+          setVoiceStatusText(bundle.runtime.voiceNoKeyDouble);
           return;
         }
         if (res.pcmByKey.size === 0) {
-          const hint = res.lastError ? `（${res.lastError.slice(0, 42)}）` : '';
-          setVoiceStatusText(`🔔 AI 語音暫時連線異常${hint}，已改用「三連提示音＋系統語音」雙重防護`);
+          const hint = res.lastError ? ` (${res.lastError.slice(0, 42)})` : '';
+          setVoiceStatusText(bundle.runtime.voiceErrorFallback(hint));
         }
       } catch {
         if (!isCancelled()) {
-          setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統中文語音」雙重提醒');
+          setVoiceStatusText(bundle.runtime.voiceNoKeyDouble);
         }
       }
     },
@@ -1234,8 +1272,9 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const handlePreviewVoice = async () => {
     if (isTestingVoice) return;
+    const bundle = tRef.current;
     setIsTestingVoice(true);
-    setPreviewVoiceNotice('⏳ 正在準備試聽三連提示音與語音...');
+    setPreviewVoiceNotice(bundle.runtime.previewPreparing);
 
     let previewCtx: AudioContext | null = null;
     try {
@@ -1245,13 +1284,13 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         await previewCtx.resume();
       }
     } catch {
-      setPreviewVoiceNotice('⚠️ 瀏覽器阻擋音效播放，請檢查靜音鍵或音量');
+      setPreviewVoiceNotice(bundle.runtime.previewAudioBlocked);
       setIsTestingVoice(false);
       return;
     }
 
     const greeting = resolveGreetingPrefix();
-    const previewText = `${greeting}哈囉！廚房看火交給我幫你一起留意，時間到我會用這個聲音溫柔叫你喔！`;
+    const previewText = bundle.voicePrompts.previewScript(greeting);
 
     try {
       const res = await fetchGeminiVoicePcm(
@@ -1269,14 +1308,14 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             void previewCtx.close().catch(() => {});
           }
         }, chimeDelayMs + 950);
-        setPreviewVoiceNotice('🔔🔊 未設定 API Key，已播「列車風格三連提示音＋系統中文語音」（可在設定填入 Key 啟用真人聲線）');
+        setPreviewVoiceNotice(bundle.runtime.previewNoKeyDone);
         setIsTestingVoice(false);
         return;
       }
 
       const pcm = res.pcmByKey.get('preview');
       if (!pcm) {
-        const errHint = res.lastError ? `（${res.lastError.slice(0, 48)}）` : '';
+        const errHint = res.lastError ? ` (${res.lastError.slice(0, 48)})` : '';
         const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
         window.setTimeout(() => {
           speakSystemFallback(previewText, true);
@@ -1286,7 +1325,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             void previewCtx.close().catch(() => {});
           }
         }, chimeDelayMs + 950);
-        setPreviewVoiceNotice(`⚠️ AI 語音連線失敗${errHint}，已改播「三連提示音＋系統中文語音」`);
+        setPreviewVoiceNotice(bundle.runtime.previewAiFailed(errHint));
         setIsTestingVoice(false);
         return;
       }
@@ -1307,14 +1346,14 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       source.start(previewCtx.currentTime + chimeDelayMs / 1000);
       setPreviewVoiceNotice(
         res.fromCacheOnly
-          ? `🔔🎙️ 已播三連提示音＋本機快取「${res.voiceLabel}」真人語音！`
-          : `🔔🎙️ 正在試聽三連提示音＋「${res.voiceLabel}」真人語音！`
+          ? bundle.runtime.previewCachedDone(res.voiceLabel)
+          : bundle.runtime.previewPlayingDone(res.voiceLabel)
       );
     } catch {
       if (previewCtx && (previewCtx.state as AudioContextState) !== 'closed') {
         void previewCtx.close().catch(() => {});
       }
-      setPreviewVoiceNotice('⚠️ 試聽過程發生錯誤，請檢查網路或裝置音量後重試');
+      setPreviewVoiceNotice(bundle.runtime.previewError);
     } finally {
       setIsTestingVoice(false);
     }
@@ -1359,11 +1398,12 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       stopAlarmLoop();
       const epoch = ++alarmEpochRef.current;
 
+      const bundle = tRef.current;
       const greeting = resolveGreetingPrefix();
       const voiceText =
         reason === 'moved'
-          ? `${greeting}緊急提醒！偵測到手機移動約 ${Math.round(distanceM || movementDistanceMeters)} 公尺，請立刻檢查家中爐火狀況或折返！`
-          : `${greeting}提醒你！廚房${activeTask.label}已經到達預設時間，請立刻確認爐台火源是否安全！`;
+          ? bundle.voicePrompts.movedAlarmText(greeting, Math.round(distanceM || movementDistanceMeters))
+          : bundle.voicePrompts.timeoutAlarmText(greeting, activeTask.label);
 
       const runCycle = () => {
         if (alarmEpochRef.current !== epoch || !isRunningRef.current) return;
@@ -1439,12 +1479,14 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       const maxAcceptAcc = movementDistanceMeters <= 80 ? 70 : 120;
 
+      const rt = tRef.current.runtime;
+
       if (!homeCoordsRef.current) {
         if (accuracy <= MAX_INITIAL_ACCURACY_METERS) {
           homeCoordsRef.current = { lat: latitude, lon: longitude, accuracy };
-          setGpsStatusText(`已鎖定基準座標（誤差 ±${Math.round(accuracy)}m · 移動 ≥ ${movementDistanceMeters}m 二次確認後急響）`);
+          setGpsStatusText(rt.gpsLocked(Math.round(accuracy), movementDistanceMeters));
         } else {
-          setGpsStatusText(`目前定位精度較粗（±${Math.round(accuracy)}m），持續偵測高精 GPS 中；計時守護運作中`);
+          setGpsStatusText(rt.gpsCoarse(Math.round(accuracy)));
         }
         return;
       }
@@ -1463,7 +1505,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       );
 
       if (dist >= safeThreshold && driftVerifyTimeoutRef.current === null && navigator.geolocation) {
-        setGpsStatusText(`🔍 偵測疑似移動約 ${Math.round(dist)}m，2.5 秒後進行防飄移複測...`);
+        setGpsStatusText(rt.gpsSuspectMove(Math.round(dist)));
         driftVerifyTimeoutRef.current = window.setTimeout(() => {
           driftVerifyTimeoutRef.current = null;
           if (!homeCoordsRef.current || !navigator.geolocation) return;
@@ -1473,7 +1515,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
               if (!homeCoordsRef.current) return;
               const { latitude: lat2, longitude: lon2, accuracy: acc2 } = verifyPos.coords;
               if (acc2 > maxAcceptAcc) {
-                setGpsStatusText(`已鎖定基準座標（移動 ≥ ${movementDistanceMeters}m 急響，剛才複測訊號較弱略過）`);
+                setGpsStatusText(tRef.current.runtime.gpsVerifyWeak(movementDistanceMeters));
                 return;
               }
               const dist2 = getDistanceMeters(
@@ -1487,43 +1529,44 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 (acc2 + homeCoordsRef.current.accuracy) * 0.75
               );
               if (dist2 >= threshold2) {
-                setGpsStatusText(`🚨 複測確認已移動 ${Math.round(dist2)} 公尺！`);
+                setGpsStatusText(tRef.current.runtime.gpsConfirmedMoved(Math.round(dist2)));
                 triggerEmergencyAlarm('moved', dist2);
               } else {
-                setGpsStatusText(`已排除 GPS 訊號飄移，持續守護中（移動 ≥ ${movementDistanceMeters}m 觸發）`);
+                setGpsStatusText(tRef.current.runtime.gpsDriftCleared(movementDistanceMeters));
               }
             },
             () => {
-              setGpsStatusText(`已鎖定基準座標（移動 ≥ ${movementDistanceMeters}m 二次確認後急響）`);
+              setGpsStatusText(tRef.current.runtime.gpsLocked(Math.round(homeCoordsRef.current?.accuracy || 0), movementDistanceMeters));
             },
             { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
           );
         }, 2500);
       } else if (dist < safeThreshold && driftVerifyTimeoutRef.current === null) {
-        setGpsStatusText(`📍 目前距基準點約 ${Math.round(dist)}m（門檻 ${movementDistanceMeters}m · 防飄移運作中）`);
+        setGpsStatusText(rt.gpsGuardActive(Math.round(dist), movementDistanceMeters));
       }
     },
     [movementDistanceMeters, triggerEmergencyAlarm]
   );
 
   const startMovementWatch = useCallback(() => {
+    const rt = tRef.current.runtime;
     if (!enableMovementGuard) {
-      setGpsStatusText('📍 已關閉離家移動偵測（僅倒數計時防護）');
+      setGpsStatusText(rt.gpsOff);
       return;
     }
     if (!('geolocation' in navigator)) {
-      setGpsStatusText('📍 此裝置不支援瀏覽器 GPS 定位，已僅啟用定時防護');
+      setGpsStatusText(rt.gpsUnsupported);
       return;
     }
 
-    setGpsStatusText('📍 正在取得高精基準座標（需室內外訊號穩定）...');
+    setGpsStatusText(rt.gpsAcquiring);
     geoWatchIdRef.current = navigator.geolocation.watchPosition(
       evaluateGpsReading,
       (err) => {
         if (err.code === err.PERMISSION_DENIED) {
-          setGpsStatusText('📍 未取得定位權限，改為純定時守護模式（安全不中斷）');
+          setGpsStatusText(tRef.current.runtime.gpsPermissionDenied);
         } else {
-          setGpsStatusText('📍 目前 GPS 訊號較弱，持續嘗試定位並維持定時防護');
+          setGpsStatusText(tRef.current.runtime.gpsWeakSignal);
         }
       },
       {
@@ -1563,7 +1606,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
           const greeting = resolveGreetingPrefix();
           playVoiceAlert(
             'midway',
-            `${greeting}溫馨提醒，目前${taskLabel}已經煮 ${Math.round(elSec / 60)} 分鐘了，記得偶爾看一眼火候喔。`,
+            tRef.current.voicePrompts.midwayFallbackText(greeting, taskLabel, Math.round(elSec / 60)),
             chimeDelayMs
           );
         }
@@ -1624,7 +1667,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         enableVoiceDismiss
       );
     } else {
-      setVoiceStatusText('🔔 啟用「列車風格三連提示音＋系統語音」雙重提醒');
+      setVoiceStatusText(tRef.current.runtime.voiceNoKeyDouble);
     }
 
     if (enableVoiceDismiss) {
@@ -1682,9 +1725,8 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setVoiceListenStatusText('');
 
       if (source === 'voice') {
-        setCompletionMessage(
-          `✅ 已聽見「${spokenText || '關火指令'}」，透過語音確認關閉瓦斯爐並解除守護～端鍋時記得小心燙！`
-        );
+        const bundle = tRef.current;
+        setCompletionMessage(bundle.runtime.dismissedByVoice(spokenText || ''));
         if (canPlayAiGoodbye && dismissBuffer && activeCtx) {
           try {
             if (activeCtx.state === 'suspended') {
@@ -1712,9 +1754,9 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
           }
         }
         const greeting = resolveGreetingPrefix();
-        speakSystemFallback(`${greeting}好的，已經幫你解除看火守護囉，端鍋子的時候記得小心燙喔。`, true);
+        speakSystemFallback(bundle.voicePrompts.dismissScript(greeting), true);
       } else {
-        setCompletionMessage('✅ 已確認關閉瓦斯爐，居家看火守護已安全解除！');
+        setCompletionMessage(tRef.current.runtime.dismissedByButton);
       }
     },
     [speakSystemFallback, teardownHardware]
@@ -1727,7 +1769,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (enableVoiceDismiss) {
       savePreferredVoiceDismiss(false);
       stopVoiceDismissListener();
-      setVoiceListenStatusText('🔇 語音聲控解除已暫停（點擊右側可重新開啟）');
+      setVoiceListenStatusText(tRef.current.runtime.voicePaused);
     } else {
       savePreferredVoiceDismiss(true);
       startVoiceDismissListener();
@@ -1806,7 +1848,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         <div
           role="alertdialog"
           aria-modal="true"
-          aria-label="緊急關火提醒"
+          aria-label={t.alarm.dialogAria}
           className="fixed inset-0 z-[1000] bg-red-950/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fade-in"
         >
           <div className="w-full max-w-lg bg-zinc-950 border-4 border-red-500 rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-[0_0_50px_rgba(239,68,68,0.6)]">
@@ -1816,13 +1858,13 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             <div className="space-y-3">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-red-400 leading-snug">
                 {alarmReason === 'moved'
-                  ? `偵測到離家移動（約 ${movedDistanceMeters ?? movementDistanceMeters} 公尺）！`
-                  : '煮食時間到！請立刻去關火！'}
+                  ? t.alarm.movedTitle(movedDistanceMeters ?? movementDistanceMeters)
+                  : t.alarm.timeoutTitle}
               </h2>
               <p className="text-lg sm:text-xl text-zinc-100 leading-relaxed">
                 {alarmReason === 'moved'
-                  ? `「${activeTask.label}」尚未按下關火，請馬上檢查瓦斯爐是否關閉或盡速折返！`
-                  : `廚房的「${activeTask.label}」已經煮了 ${formatCountdown(elapsedSeconds)}，沒確認關火前會持續提醒！`}
+                  ? t.alarm.movedBody(activeTask.label)
+                  : t.alarm.timeoutBody(activeTask.label, formatCountdown(elapsedSeconds))}
               </p>
             </div>
             <div className="space-y-3 pt-2">
@@ -1831,11 +1873,11 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 onClick={() => handleConfirmStoveOff('button')}
                 className="w-full min-h-[68px] py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xl sm:text-2xl shadow-lg transition-colors"
               >
-                ✅ 我已關閉瓦斯爐（停止提醒）
+                {t.alarm.stopBtn}
               </button>
               {enableVoiceDismiss && voiceSupported && (
                 <p className="text-base sm:text-lg text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 rounded-2xl py-2.5 px-4 font-medium">
-                  {voiceListenStatusText || '🎙️ 可直接說「我關火了」或「解除」來停止提醒'}
+                  {voiceListenStatusText || t.alarm.voiceReadyFallback}
                 </p>
               )}
               <button
@@ -1843,7 +1885,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 onClick={() => handleExtendMinutes(5)}
                 className="w-full min-h-[56px] py-3.5 px-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-zinc-100 text-lg font-bold transition-colors"
               >
-                ⏱️ 人還在現場顧火，再多煮 5 分鐘
+                {t.alarm.extendBtn}
               </button>
             </div>
           </div>
@@ -1856,8 +1898,8 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         isActive={isRunning && !alarmReason}
         delaySeconds={dimDelay}
         durationText={formatCountdown(remainingSeconds)}
-        statusLabel={`🔥 ${activeTask.label} 看火倒數中`}
-        subtitle="🌙 螢幕已調暗至約 30% 亮度（持續倒數與偵測移動，勿按電源鍵鎖屏）"
+        statusLabel={t.dimOverlay.statusLabel(activeTask.label)}
+        subtitle={t.dimOverlay.subtitle}
         autoDimOnDesktop={true}
         manualDimSignal={manualDimSignal}
         variant="cooking"
