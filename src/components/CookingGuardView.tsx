@@ -231,8 +231,8 @@ const CookingGuardView: React.FC = () => {
               </section>
             </div>
 
-            {/* Step 3: Dominant Start Action & Compact Voice Preview */}
-            <section className="shrink-0 space-y-2">
+            {/* Step 3: Enlarged Start Action with Animated Gas Stove */}
+            <section className="flex-1 flex flex-col justify-center gap-2.5 pt-1">
               {previewVoiceNotice && (
                 <div
                   role="status"
@@ -245,20 +245,27 @@ const CookingGuardView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStartGuard}
-                className={`w-full min-h-[62px] sm:min-h-[72px] py-3.5 px-4 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/30 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 ${
-                  isXLarge ? 'text-xl sm:text-2xl' : 'text-xl sm:text-2xl'
-                }`}
+                className="w-full min-h-[112px] sm:min-h-[124px] py-3.5 px-4 sm:px-6 rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/35 border border-amber-400/35 transition-all active:scale-[0.99] flex items-center justify-center gap-3.5 sm:gap-5"
               >
-                <span aria-hidden="true">🔥</span>
-                <span>開始看火提醒（{targetMinutes} 分鐘）</span>
+                <div className="shrink-0 bg-zinc-950/60 border border-white/15 rounded-2xl px-2 py-1 shadow-inner">
+                  <CookingFlameAnimation size="sm" showStatusText={false} />
+                </div>
+                <div className="text-left min-w-0">
+                  <div className={isXLarge ? 'text-2xl sm:text-3xl leading-tight' : 'text-2xl sm:text-3xl leading-tight'}>
+                    開始看火提醒
+                  </div>
+                  <div className={`mt-1 text-amber-100 font-bold ${isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`}>
+                    🔥 倒數 {targetMinutes} 分鐘
+                  </div>
+                </div>
               </button>
 
               <button
                 type="button"
                 onClick={handlePreviewVoice}
                 disabled={isTestingVoice}
-                className={`w-full min-h-[46px] py-2 px-3 rounded-xl sm:rounded-2xl bg-surface/95 hover:bg-amber-500/10 border border-zinc-300 dark:border-zinc-700 text-content font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
-                  isXLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
+                className={`w-full min-h-[52px] py-2.5 px-3 rounded-2xl bg-surface/95 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 text-content font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
+                  isXLarge ? 'text-lg' : 'text-base'
                 }`}
               >
                 <span>{isTestingVoice ? '⏳ 正在載入聲音...' : '🔊 先聽看看提醒聲音'}</span>

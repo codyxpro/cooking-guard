@@ -1,10 +1,12 @@
 import React, { useId } from 'react';
 
 interface CookingFlameAnimationProps {
-  size?: 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  showStatusText?: boolean;
 }
 
 const SIZE_CLASSES: Record<NonNullable<CookingFlameAnimationProps['size']>, { box: string; svg: string }> = {
+  sm: { box: 'w-24 h-20', svg: 'w-24 h-20' },
   md: { box: 'w-36 h-32', svg: 'w-36 h-32' },
   lg: { box: 'w-48 h-40', svg: 'w-48 h-40' },
   xl: { box: 'w-56 h-48', svg: 'w-56 h-48' },
@@ -27,7 +29,10 @@ const GAS_JETS: Array<{
   { cx: 136, cy: 84, scaleX: 0.72, scaleY: 0.76, rotate: 28, delay: '0.18s' },
 ];
 
-const CookingFlameAnimation: React.FC<CookingFlameAnimationProps> = ({ size = 'lg' }) => {
+const CookingFlameAnimation: React.FC<CookingFlameAnimationProps> = ({
+  size = 'lg',
+  showStatusText = true,
+}) => {
   const uid = useId().replace(/:/g, '');
   const blueFlameGradId = `gasBlue-${uid}`;
   const coreFlameGradId = `gasCore-${uid}`;
@@ -102,9 +107,11 @@ const CookingFlameAnimation: React.FC<CookingFlameAnimationProps> = ({ size = 'l
         <circle cx="140" cy="123" r="5.5" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.4" />
         <line x1="140" y1="123" x2="143.5" y2="119.5" stroke="#fbbf24" strokeWidth="1.8" strokeLinecap="round" />
         <circle cx="38" cy="123" r="3" fill="#ef4444" className="animate-pulse" />
-        <text x="46" y="126.5" fill="#cbd5e1" fontSize="8.5" fontWeight="700" fontFamily="sans-serif">
-          開火中
-        </text>
+        {showStatusText && (
+          <text x="46" y="126.5" fill="#cbd5e1" fontSize="8.5" fontWeight="700" fontFamily="sans-serif">
+            開火中
+          </text>
+        )}
 
         {/* Recessed Burner Pan */}
         <ellipse cx="90" cy="100" rx="54" ry="9" fill="#0f172a" stroke="#334155" strokeWidth="1.2" />
