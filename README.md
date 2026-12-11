@@ -2,22 +2,23 @@
 
 > **繁體中文說明** | **[English Guide](#english-guide)**
 
-專為**長輩與居家廚房**設計的輕量化 PWA 看火提醒工具。採用「長輩極簡大字使用介面」與「家屬系統設定介面」分離設計，不須註冊帳號、免後端伺服器，打開手機或電腦瀏覽器即可使用，亦可加入手機主畫面（PWA）單獨運作。
+專為**長輩與居家廚房**設計的輕量化 PWA 看火提醒工具。採用「長輩極簡大字使用介面」與「家屬系統設定介面」分離設計，免費開源分享、不須註冊帳號、免後端伺服器，打開手機或電腦瀏覽器即可使用，亦可加入手機主畫面（PWA）單獨運作。
 
-> ⚠️ **居家安全提醒（僅作輔助第二道防線）**：瀏覽器在按下電源鍵鎖屏或切換其他 App 時，可能會暫停倒數計時或 GPS 定位；瓦斯安全務必仍以**爐具自動熄火裝置或實體定時器**為主。
+> ⚠️ **居家安全重要提醒（僅作輔助第二道防線）**：瀏覽器在按下電源鍵鎖屏或切換其他 App 時，可能會暫停倒數計時或 GPS 定位；瓦斯安全務必仍以**爐具自動熄火裝置、煙霧／瓦斯偵測器或實體定時器**為主。
 
 ---
 
 ## 🔐 隱私保證與 API Key 使用說明（可免費使用）
 
 1. **絕不回傳您的 Gemini API Key（純本機運作）**：
-   - 本工具為純前端應用，**沒有任何後端伺服器或追蹤統計程式**。
-   - 您填入的 Gemini API Key、提醒稱呼與個人偏好設定，**僅儲存在您自己手機／電腦瀏覽器的本機空間（`localStorage`）**，**絕對不會回傳給開發者或任何第三方伺服器**；連線時僅由您的瀏覽器直接向 Google 官方 Gemini API 發送語音合成請求，並將產生的語音快取於您的瀏覽器本機（`IndexedDB`）以減少重複呼叫。
+   - 本工具為純前端應用，**沒有任何後端伺服器、資料庫或追蹤統計程式**。
+   - 您填入的 Gemini API Key、提醒稱呼與個人偏好設定，**僅儲存在您自己手機／電腦瀏覽器的本機空間（`localStorage`）**，**絕對不會回傳給開發者或任何第三方伺服器**。
+   - 當啟用 AI 語音時，語音合成文字會由您的瀏覽器直接傳送至 Google 官方 Gemini API（適用 Google 官方服務條款與隱私權政策），產生的語音則快取於您的瀏覽器本機（`IndexedDB`）以減少重複呼叫。
 2. **完全支援免費版 Gemini API Key（免付費也能體驗 30 款真人聲線）**：
    - 可前往 [Google AI Studio](https://aistudio.google.com/) 免費申請一組 **Gemini API Key** 填入本工具的 `⚙️ 設定` 中即可啟用 **30 款 Gemini AI 真人語音**。
    - 支援一次貼上多組免費 API Key（以逗號或換行分隔），當其中一組達到頻率限制或異常時會自動輪替備援。
 3. **不填 API Key 也能正常防護**：
-   - 若不想申請 Key，免填任何金鑰即可直接使用「**高鐵啟程三連提示音＋瀏覽器中文語音**」雙重防護。
+   - 若不想申請 Key，免填任何金鑰即可直接使用「**列車風格三連提示音＋瀏覽器中文語音**」雙重防護。
 
 ---
 
@@ -30,8 +31,8 @@
   - 倒數期間即時顯示動態瓦斯爐開火動畫與超大剩餘時間。
   - 支援自動延遲（`5秒 / 10秒 / 30秒 / 關閉`）或手動點擊 `🌙 螢幕變暗`，以純黑底色搭配約 30% 低眩光亮度顯示倒數與爐火，並啟用螢幕防休眠（Wake Lock）；輕觸螢幕任意處即可恢復正常亮度（且不會誤觸底層按鈕）。
 - **雙重提示音＋人聲守護 & 完整播畢再循環**：
-  - 到時或異常移動時，先響起清脆高鐵啟程三連提示音，接著播報真人語音提醒（可自訂稱呼如 `媽媽`、`阿嬤`）。
-  - 警報循環會等**整段語音完全唸完後再靜音間隔 2.2 秒**才進入下一輪，絕不截斷語音或與音樂打架。
+  - 到時或異常移動時，先響起清脆的列車風格三連提示音，接著播報語音提醒（可自訂稱呼如 `媽媽`、`阿嬤`）。
+  - 警報循環會等**整段語音完全唸完後再靜音間隔 2.2 秒**才進入下一輪，絕不截斷語音。
 - **GPS 離家移動警示（2.5 秒防飄移複測）**：
   - 開火時記錄高精 GPS 基準點，提供 `50m`／`80m`／`150m` 三段距離門檻；超出門檻並經 **2.5 秒複測確認**非訊號飄移後立即響起緊急警報。
 - **中途溫馨關切 & 免動手語音解除**：
@@ -73,13 +74,20 @@ npm run preview # 預覽建置成果
 
 ---
 
+## ⚖️ 開源授權與免責聲明
+
+- 本專案依 [MIT License](./LICENSE) 免費開源分享（**依現狀「AS IS」提供，不附帶任何明示或默示擔保**）。
+- 本軟體僅作為居家煮食之**輔助提醒與學習分享工具**，受限於行動裝置作業系統省電策略、瀏覽器背景限制、網路與 GPS 訊號誤差等因素，**無法保證 100% 即時觸發提醒**。使用者應自行承擔使用風險，任何因火災、設備損壞、人身傷害或財產損失所衍生之直接或間接責任，原創作者與貢獻者概不負責。
+
+---
+
 <a id="english-guide"></a>
 
 # 🔥 Cooking Guard (English Guide)
 
 A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed to remind users to check or turn off the stove. It cleanly separates the large-print daily interface from the family configuration page, requires no sign-up or backend server, and can be installed directly onto a phone's home screen.
 
-> ⚠️ **Safety Notice (Secondary Aid Only)**: Locking the phone screen or switching apps may pause browser timers and GPS tracking. Always rely primarily on physical stove auto-shutoff devices or dedicated hardware timers.
+> ⚠️ **Safety Notice (Secondary Aid Only)**: Locking the phone screen or switching apps may pause browser timers and GPS tracking. Always rely primarily on physical stove auto-shutoff devices, smoke/gas detectors, or dedicated hardware timers.
 
 ---
 
@@ -87,12 +95,13 @@ A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed 
 
 1. **Your Gemini API Key Never Leaves Your Device (100% Local-Only)**:
    - Cooking Guard is a pure client-side web app with **no backend server, no database, and no analytics tracking**.
-   - Your Gemini API Key, custom greeting name, and preferences are stored **solely in your own browser's local storage (`localStorage`)** and are **never transmitted to the developer or any third party**. Voice synthesis calls go directly from your browser to Google's official Gemini API, and audio clips are cached locally in your browser (`IndexedDB`) to save quota.
+   - Your Gemini API Key, custom greeting name, and preferences are stored **solely in your own browser's local storage (`localStorage`)** and are **never transmitted to the developer or any third party**.
+   - When AI voices are used, speech-synthesis requests go directly from your browser to Google's official Gemini API (subject to Google's Terms of Service and Privacy Policy), and generated clips are cached locally in your browser (`IndexedDB`) to save quota.
 2. **Works Great with a Free Gemini API Key**:
    - You can obtain a **free-tier Gemini API Key** from [Google AI Studio](https://aistudio.google.com/) and paste it into `⚙️ 設定` (Settings) to unlock **30 natural Gemini AI voices**.
    - Supports pasting multiple keys (separated by commas or newlines) for automatic fallback rotation.
 3. **Also Works With Zero API Key**:
-   - If you prefer not to use an API Key, Cooking Guard works immediately out of the box with its built-in **3-phrase THSR-inspired chime + browser Chinese speech synthesis**.
+   - If you prefer not to use an API Key, Cooking Guard works immediately out of the box with its built-in **train-style 3-phrase chime + browser Chinese speech synthesis**.
 
 ---
 
@@ -134,3 +143,10 @@ npm run dev     # Start Vite dev server (port 3001)
 npm run build   # Build production bundle to dist/
 npm run preview # Preview production build
 ```
+
+---
+
+## ⚖️ License & Disclaimer
+
+- Released for free under the [MIT License](./LICENSE) (**provided "AS IS", without warranty of any kind**).
+- This software is a **secondary convenience aid and open-source educational project only**. Due to mobile OS battery management, browser background suspension, network conditions, and GPS inaccuracy, timely alerts cannot be guaranteed. Users assume all risks, and the authors/contributors shall not be liable for any fire, injury, property damage, or other loss arising from use of this software.
