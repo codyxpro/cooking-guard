@@ -70,6 +70,7 @@ export interface TranslationBundle {
     previewLoading: string;
     previewBtn: string;
     voiceSystemTag: string;
+    voiceCustomTag: string;
     keepScreenTipPrefix: string;
     keepScreenTipStrong: string;
     keepScreenTipSuffix: string;
@@ -181,6 +182,31 @@ export interface TranslationBundle {
     textSizeLarge: string;
     textSizeXLarge: string;
     doneBtn: string;
+    customVoice: {
+      title: string;
+      badgeCount: (count: number) => string;
+      desc: string;
+      recordNotSupported: string;
+      recordBtn: string;
+      stopRecordBtn: (sec: number) => string;
+      uploadBtn: string;
+      previewBtn: string;
+      deleteBtn: string;
+      statusRecorded: (sec: string) => string;
+      statusUploaded: (name: string, sec: string) => string;
+      statusEmpty: string;
+      savedNotice: (slotTitle: string) => string;
+      micDeniedError: string;
+      fileTooLargeError: string;
+      invalidAudioError: string;
+      saveFailedError: string;
+      slots: {
+        timeout: { title: string; hint: string };
+        moved: { title: string; hint: string };
+        midway: { title: string; hint: string };
+        dismiss: { title: string; hint: string };
+      };
+    };
   };
   runtime: {
     voiceUnsupported: string;
@@ -204,6 +230,8 @@ export interface TranslationBundle {
     previewCachedDone: (voiceLabel: string) => string;
     previewPlayingDone: (voiceLabel: string) => string;
     previewError: string;
+    voiceCustomLoaded: string;
+    previewCustomDone: string;
     gpsOff: string;
     gpsUnsupported: string;
     gpsAcquiring: string;
@@ -280,6 +308,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewLoading: '⏳ 正在載入聲音...',
       previewBtn: '🔊 先聽看看提醒聲音',
       voiceSystemTag: '系統語音',
+      voiceCustomTag: '🎙️ 家屬自錄語音',
       keepScreenTipPrefix: '💡 開始後請',
       keepScreenTipStrong: '勿按電源鍵鎖屏',
       keepScreenTipSuffix: '（螢幕會自動暗屏省電）',
@@ -449,6 +478,31 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       textSizeLarge: '🅰️ 標準大字（推薦）',
       textSizeXLarge: '🔠 特大護眼字體',
       doneBtn: '✅ 完成設定並返回使用畫面',
+      customVoice: {
+        title: '🎙️ 家屬自錄提醒語音 / 上傳音檔',
+        badgeCount: (count) => `已設定 ${count}/4 段`,
+        desc: '支援錄製台語、客語或親切提醒，也可上傳手機 MP3 / M4A / WAV 音檔（純存本機，免 Key）。已設定的情境會最優先播放，其餘自動由 AI 或系統語音補齊。',
+        recordNotSupported: '此瀏覽器不支援直接錄音，仍可使用「📁 上傳音檔」。',
+        recordBtn: '🎙️ 錄音',
+        stopRecordBtn: (sec) => `⏹️ 停止 (${sec}s)`,
+        uploadBtn: '📁 上傳音檔',
+        previewBtn: '▶️ 試聽',
+        deleteBtn: '🗑️ 刪除',
+        statusRecorded: (sec) => `✅ 已錄製自訂語音（${sec} 秒）`,
+        statusUploaded: (name, sec) => `✅ 已上傳「${name}」（${sec} 秒）`,
+        statusEmpty: '尚未自訂（使用目前 AI／系統語音）',
+        savedNotice: (slotTitle) => `✅ 已儲存「${slotTitle}」本機語音！`,
+        micDeniedError: '⚠️ 無法開啟麥克風，請確認瀏覽器麥克風權限或改用上傳音檔。',
+        fileTooLargeError: '⚠️ 音檔超過 10 MB，請選擇較短的提醒音檔（建議 30 秒內）。',
+        invalidAudioError: '⚠️ 無法解析此音檔格式，請改用 MP3、M4A、WAV 或重新錄音。',
+        saveFailedError: '⚠️ 本機儲存失敗，請檢查瀏覽器儲存空間是否已滿。',
+        slots: {
+          timeout: { title: '⏰ 時間到提醒', hint: '建議台語詞：「阿媽！煮菜時間到啊，緊去關火喔！」' },
+          moved: { title: '📍 離家忘火警報', hint: '建議台語詞：「喂！出門忘記關火啊，緊轉去廚房看！」' },
+          midway: { title: '🔁 中途溫馨關切', hint: '建議台語詞：「鍋仔還在滾喔，記得看一下火候喔！」' },
+          dismiss: { title: '✅ 語音關火道別', hint: '建議台語詞：「好囉！已經關火囉，端鍋仔小心燙喔！」' },
+        },
+      },
     },
     runtime: {
       voiceUnsupported: '🔇 此瀏覽器不支援語音辨識，請改用綠色按鈕解除',
@@ -473,6 +527,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewCachedDone: (voiceLabel) => `🔔🎙️ 已播三連提示音＋本機快取「${voiceLabel}」真人語音！`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ 正在試聽三連提示音＋「${voiceLabel}」真人語音！`,
       previewError: '⚠️ 試聽過程發生錯誤，請檢查網路或裝置音量後重試',
+      voiceCustomLoaded: '🎙️ 已載入家屬自錄／上傳語音（純本機優先播放）',
+      previewCustomDone: '🔔🎙️ 已播列車提示音＋本機家屬自錄／上傳語音！',
       gpsOff: '📍 已關閉離家移動偵測（僅倒數計時防護）',
       gpsUnsupported: '📍 此裝置不支援瀏覽器 GPS 定位，已僅啟用定時防護',
       gpsAcquiring: '📍 正在取得高精基準座標（需室內外訊號穩定）...',
@@ -556,6 +612,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewLoading: '⏳ Loading audio...',
       previewBtn: '🔊 Test Reminder Sound',
       voiceSystemTag: 'System Voice',
+      voiceCustomTag: '🎙️ Family Voice',
       keepScreenTipPrefix: '💡 Keep ',
       keepScreenTipStrong: 'screen unlocked',
       keepScreenTipSuffix: ' (auto-dims to save battery)',
@@ -725,6 +782,31 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       textSizeLarge: '🅰️ Large (Default)',
       textSizeXLarge: '🔠 Extra Large',
       doneBtn: '✅ Save & Return',
+      customVoice: {
+        title: '🎙️ Family Voice Recording / Audio Upload',
+        badgeCount: (count) => `${count}/4 set`,
+        desc: 'Record dialect/family reminders directly or upload MP3 / M4A / WAV files (stored locally, no API key needed). Configured slots take priority; others fall back to AI or system voice.',
+        recordNotSupported: 'In-browser recording is unsupported here, but you can still upload an audio file.',
+        recordBtn: '🎙️ Record',
+        stopRecordBtn: (sec) => `⏹️ Stop (${sec}s)`,
+        uploadBtn: '📁 Upload Audio',
+        previewBtn: '▶️ Play',
+        deleteBtn: '🗑️ Delete',
+        statusRecorded: (sec) => `✅ Recorded clip (${sec}s)`,
+        statusUploaded: (name, sec) => `✅ Uploaded "${name}" (${sec}s)`,
+        statusEmpty: 'Not set (uses AI / System voice)',
+        savedNotice: (slotTitle) => `✅ Saved local voice for "${slotTitle}"!`,
+        micDeniedError: '⚠️ Microphone permission denied. Please allow mic access or upload an audio file.',
+        fileTooLargeError: '⚠️ File exceeds 10 MB. Please choose a shorter audio clip.',
+        invalidAudioError: '⚠️ Unsupported or unreadable audio file. Try MP3, M4A, or WAV.',
+        saveFailedError: '⚠️ Failed to save locally. Please check browser storage space.',
+        slots: {
+          timeout: { title: '⏰ Timer Up Alert', hint: 'Example: "Mom, cooking time is up — please turn off the stove!"' },
+          moved: { title: '📍 Left-Home Alert', hint: 'Example: "Wait! You left home with the stove still on!"' },
+          midway: { title: '🔁 Midway Check-In', hint: 'Example: "Quick reminder to check the pot and water level."' },
+          dismiss: { title: '✅ Voice Dismiss Reply', hint: 'Example: "All set, stove is off! Careful with the hot pot!"' },
+        },
+      },
     },
     runtime: {
       voiceUnsupported: '🔇 Voice recognition unsupported; please use the green button.',
@@ -749,6 +831,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewCachedDone: (voiceLabel) => `🔔🎙️ Played chime + cached "${voiceLabel}" AI voice!`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ Playing chime + "${voiceLabel}" AI voice!`,
       previewError: '⚠️ Preview failed. Check network or volume and try again.',
+      voiceCustomLoaded: '🎙️ Family custom voice loaded (local priority active)',
+      previewCustomDone: '🔔🎙️ Played chime + your custom local family voice!',
       gpsOff: '📍 Leave-home GPS alert disabled (timer guard only)',
       gpsUnsupported: '📍 GPS unavailable on this device (timer guard only)',
       gpsAcquiring: '📍 Locking onto initial GPS coordinates...',
@@ -833,6 +917,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewLoading: '⏳ 音声を読み込み中...',
       previewBtn: '🔊 通知音をテスト再生',
       voiceSystemTag: 'システム音声',
+      voiceCustomTag: '🎙️ ご家族の録音音声',
       keepScreenTipPrefix: '💡 開始後は',
       keepScreenTipStrong: '電源ボタンで画面ロックしないでください',
       keepScreenTipSuffix: '（自動で暗くなり節電します）',
@@ -1002,6 +1087,31 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       textSizeLarge: '🅰️ 大文字（標準）',
       textSizeXLarge: '🔠 特大サイズ',
       doneBtn: '✅ 設定を保存して戻る',
+      customVoice: {
+        title: '🎙️ ご家族の録音音声 / 音声ファイル追加',
+        badgeCount: (count) => `${count}/4 件設定済み`,
+        desc: '方言やご家族の声の録音、または MP3 / M4A / WAV ファイルのアップロードに対応（端末内のみ保存・APIキー不要）。設定済みの場面では最優先で再生されます。',
+        recordNotSupported: 'このブラウザは録音に非対応ですが、ファイルアップロードは利用できます。',
+        recordBtn: '🎙️ 録音',
+        stopRecordBtn: (sec) => `⏹️ 停止 (${sec}s)`,
+        uploadBtn: '📁 音声を追加',
+        previewBtn: '▶️ 試聴',
+        deleteBtn: '🗑️ 削除',
+        statusRecorded: (sec) => `✅ 録音済み（${sec} 秒）`,
+        statusUploaded: (name, sec) => `✅ 追加済み「${name}」（${sec} 秒）`,
+        statusEmpty: '未設定（AI／システム音声を使用）',
+        savedNotice: (slotTitle) => `✅「${slotTitle}」の音声を端末に保存しました！`,
+        micDeniedError: '⚠️ マイクを使用できません。権限をご確認いただくか音声ファイルを追加してください。',
+        fileTooLargeError: '⚠️ ファイルサイズが 10 MB を超えています。短い音声をお選びください。',
+        invalidAudioError: '⚠️ 音声を読み込めませんでした。MP3 / M4A / WAV 等をお試しください。',
+        saveFailedError: '⚠️ 端末への保存に失敗しました。空き容量をご確認ください。',
+        slots: {
+          timeout: { title: '⏰ タイマー終了通知', hint: '例：「お母さん、時間ですよ！コンロの火を消してね！」' },
+          moved: { title: '📍 外出検知アラーム', hint: '例：「コンロをつけたまま外出していますよ！」' },
+          midway: { title: '🔁 途中お声かけ', hint: '例：「お鍋の火加減と水分をちょっと見てね！」' },
+          dismiss: { title: '✅ 音声停止の応答', hint: '例：「はい、火を止めました。お鍋が熱いので気をつけて！」' },
+        },
+      },
     },
     runtime: {
       voiceUnsupported: '🔇 音声認識非対応のため緑のボタンで停止してください',
@@ -1026,6 +1136,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewCachedDone: (voiceLabel) => `🔔🎙️ チャイム＋キャッシュ済み「${voiceLabel}」を再生！`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ チャイム＋「${voiceLabel}」をテスト再生中！`,
       previewError: '⚠️ テスト再生に失敗しました。通信や音量をご確認ください',
+      voiceCustomLoaded: '🎙️ ご家族の録音・アップロード音声を読み込みました',
+      previewCustomDone: '🔔🎙️ チャイム＋ご家族のカスタム音声を再生しました！',
       gpsOff: '📍 外出検知オフ（タイマーのみで保護）',
       gpsUnsupported: '📍 GPS非対応端末（タイマーのみで保護）',
       gpsAcquiring: '📍 基準位置を取得中...',
@@ -1109,6 +1221,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewLoading: '⏳ Memuat suara...',
       previewBtn: '🔊 Tes Suara Pengingat',
       voiceSystemTag: 'Suara Sistem',
+      voiceCustomTag: '🎙️ Suara Rekaman Keluarga',
       keepScreenTipPrefix: '💡 Jangan ',
       keepScreenTipStrong: 'kunci layar HP',
       keepScreenTipSuffix: ' (layar otomatis redup hemat daya)',
@@ -1278,6 +1391,31 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       textSizeLarge: '🅰️ Besar (Standar)',
       textSizeXLarge: '🔠 Sangat Besar',
       doneBtn: '✅ Selesai & Kembali',
+      customVoice: {
+        title: '🎙️ Rekam Suara Keluarga / Unggah Audio',
+        badgeCount: (count) => `${count}/4 terpasang`,
+        desc: 'Rekam suara bahasa daerah/keluarga atau unggah MP3 / M4A / WAV (disimpan lokal, tanpa API Key). Slot yang diisi diputar paling utama; lainnya pakai suara AI/sistem.',
+        recordNotSupported: 'Browser ini tidak mendukung rekam langsung, silakan unggah file audio.',
+        recordBtn: '🎙️ Rekam',
+        stopRecordBtn: (sec) => `⏹️ Berhenti (${sec}s)`,
+        uploadBtn: '📁 Unggah Audio',
+        previewBtn: '▶️ Putar',
+        deleteBtn: '🗑️ Hapus',
+        statusRecorded: (sec) => `✅ Direkam (${sec} dtk)`,
+        statusUploaded: (name, sec) => `✅ Diunggah "${name}" (${sec} dtk)`,
+        statusEmpty: 'Belum diisi (pakai suara AI / Sistem)',
+        savedNotice: (slotTitle) => `✅ Suara lokal untuk "${slotTitle}" disimpan!`,
+        micDeniedError: '⚠️ Izin mikrofon ditolak. Aktifkan izin atau unggah file audio.',
+        fileTooLargeError: '⚠️ File lebih dari 10 MB. Pilih klip audio yang lebih pendek.',
+        invalidAudioError: '⚠️ Format audio tidak terbaca. Gunakan MP3, M4A, atau WAV.',
+        saveFailedError: '⚠️ Gagal menyimpan ke perangkat. Periksa ruang penyimpanan.',
+        slots: {
+          timeout: { title: '⏰ Waktu Habis', hint: 'Contoh: "Bu, waktunya habis, matikan kompor sekarang!"' },
+          moved: { title: '📍 Keluar Rumah', hint: 'Contoh: "Awas, Anda keluar rumah tapi kompor masih nyala!"' },
+          midway: { title: '🔁 Cek Tengah Masak', hint: 'Contoh: "Jangan lupa cek api dan air masakannya ya."' },
+          dismiss: { title: '✅ Balasan Matikan Kompor', hint: 'Contoh: "Baik, kompor sudah mati. Hati-hati panci panas!"' },
+        },
+      },
     },
     runtime: {
       voiceUnsupported: '🔇 Pengenalan suara tidak didukung; gunakan tombol hijau.',
@@ -1302,6 +1440,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewCachedDone: (voiceLabel) => `🔔🎙️ Memutar nada + cache lokal "${voiceLabel}"!`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ Memutar nada + suara AI "${voiceLabel}"!`,
       previewError: '⚠️ Tes suara gagal. Periksa jaringan atau volume.',
+      voiceCustomLoaded: '🎙️ Suara rekaman/unggahan keluarga siap (prioritas lokal)',
+      previewCustomDone: '🔔🎙️ Memainkan nada + suara rekaman keluarga Anda!',
       gpsOff: '📍 Deteksi keluar rumah dimatikan (hanya timer)',
       gpsUnsupported: '📍 GPS tidak didukung perangkat ini (hanya timer)',
       gpsAcquiring: '📍 Mengunci koordinat GPS awal...',
@@ -1386,6 +1526,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewLoading: '⏳ Đang tải âm thanh...',
       previewBtn: '🔊 Nghe thử âm báo',
       voiceSystemTag: 'Giọng hệ thống',
+      voiceCustomTag: '🎙️ Giọng người nhà tự ghi',
       keepScreenTipPrefix: '💡 Vui lòng ',
       keepScreenTipStrong: 'không khóa màn hình',
       keepScreenTipSuffix: ' (tự giảm sáng tiết kiệm pin)',
@@ -1555,6 +1696,31 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       textSizeLarge: '🅰️ Chữ lớn (Mặc định)',
       textSizeXLarge: '🔠 Chữ cực lớn',
       doneBtn: '✅ Lưu & Quay lại',
+      customVoice: {
+        title: '🎙️ Ghi Âm Giọng Người Nhà / Tải File Âm Thanh',
+        badgeCount: (count) => `Đã cài ${count}/4 mục`,
+        desc: 'Ghi âm giọng địa phương/người thân hoặc tải tệp MP3 / M4A / WAV (lưu cục bộ, không cần API Key). Mục đã cài sẽ được ưu tiên phát trước.',
+        recordNotSupported: 'Trình duyệt không hỗ trợ ghi trực tiếp, bạn vẫn có thể tải tệp âm thanh lên.',
+        recordBtn: '🎙️ Ghi âm',
+        stopRecordBtn: (sec) => `⏹️ Dừng (${sec}s)`,
+        uploadBtn: '📁 Tải file lên',
+        previewBtn: '▶️ Nghe thử',
+        deleteBtn: '🗑️ Xóa',
+        statusRecorded: (sec) => `✅ Đã ghi âm (${sec} giây)`,
+        statusUploaded: (name, sec) => `✅ Đã tải "${name}" (${sec} giây)`,
+        statusEmpty: 'Chưa cài (dùng giọng AI / Hệ thống)',
+        savedNotice: (slotTitle) => `✅ Đã lưu âm thanh cục bộ cho "${slotTitle}"!`,
+        micDeniedError: '⚠️ Không mở được micro. Hãy cấp quyền micro hoặc tải file lên.',
+        fileTooLargeError: '⚠️ File vượt quá 10 MB. Vui lòng chọn đoạn âm thanh ngắn hơn.',
+        invalidAudioError: '⚠️ Không đọc được định dạng này. Hãy thử MP3, M4A hoặc WAV.',
+        saveFailedError: '⚠️ Lưu cục bộ thất bại. Vui lòng kiểm tra bộ nhớ trình duyệt.',
+        slots: {
+          timeout: { title: '⏰ Báo hết giờ nấu', hint: 'Ví dụ: "Mẹ ơi, hết giờ rồi, tắt bếp ngay nhé!"' },
+          moved: { title: '📍 Báo đi khỏi nhà', hint: 'Ví dụ: "Khoan đã! Bạn đi ra ngoài mà bếp vẫn đang bật!"' },
+          midway: { title: '🔁 Nhắc nhẹ giữa chừng', hint: 'Ví dụ: "Nhớ xem lại lửa và nước trong nồi nhé!"' },
+          dismiss: { title: '✅ Đáp lại khi tắt bếp', hint: 'Ví dụ: "Vâng, đã tắt bếp rồi, cẩn thận bỏng tay nhé!"' },
+        },
+      },
     },
     runtime: {
       voiceUnsupported: '🔇 Trình duyệt không hỗ trợ giọng nói, hãy dùng nút màu xanh.',
@@ -1579,6 +1745,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       previewCachedDone: (voiceLabel) => `🔔🎙️ Đã phát chuông + giọng "${voiceLabel}" từ bộ nhớ đệm!`,
       previewPlayingDone: (voiceLabel) => `🔔🎙️ Đang phát thử chuông + giọng AI "${voiceLabel}"!`,
       previewError: '⚠️ Lỗi phát thử. Vui lòng kiểm tra mạng hoặc âm lượng.',
+      voiceCustomLoaded: '🎙️ Đã tải giọng người nhà tự ghi (ưu tiên cục bộ)',
+      previewCustomDone: '🔔🎙️ Đã phát chuông + giọng người nhà tự ghi của bạn!',
       gpsOff: '📍 Đã tắt GPS rời nhà (chỉ dùng hẹn giờ)',
       gpsUnsupported: '📍 Thiết bị không hỗ trợ GPS (chỉ dùng hẹn giờ)',
       gpsAcquiring: '📍 Đang định vị tọa độ GPS ban đầu...',

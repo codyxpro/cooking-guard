@@ -13,6 +13,17 @@ import {
   TRANSLATIONS,
 } from '../i18n/translations';
 import { base64ToBytes, decodeAudioData } from '../utils/audioUtils';
+import {
+  CustomVoiceMeta,
+  CustomVoiceSlot,
+  decodeCustomAudioBuffer,
+  deleteCustomVoice,
+  getAllCustomVoices,
+  getCustomVoice,
+  getCustomVoiceMetaMap,
+  saveCustomVoice,
+  validateAndDecodeAudioBytes,
+} from '../utils/customVoiceStorage';
 import { getLiveModelCandidates, parseApiKeys } from '../utils/liveHelpers';
 import { getCachedVoicePcm, setCachedVoicePcm } from '../utils/voiceAudioCache';
 import {
@@ -499,6 +510,14 @@ interface CookingGuardContextValue {
   saveSelectedVoiceName: (voiceName: string) => void;
   callerName: string;
   saveCallerName: (name: string) => void;
+  customVoices: Partial<Record<CustomVoiceSlot, CustomVoiceMeta>>;
+  saveCustomVoiceClip: (
+    slot: CustomVoiceSlot,
+    source: Blob | ArrayBuffer,
+    meta: { mimeType: string; fileName: string; sourceType: 'record' | 'upload' }
+  ) => Promise<{ ok: boolean; errorCode?: 'FILE_TOO_LARGE' | 'INVALID_AUDIO' | 'SAVE_FAILED'; durationSec?: number }>;
+  deleteCustomVoiceClip: (slot: CustomVoiceSlot) => Promise<void>;
+  previewCustomVoiceSlot: (slot: CustomVoiceSlot) => Promise<void>;
   isRunning: boolean;
   remainingSeconds: number;
   elapsedSeconds: number;
@@ -560,6 +579,13 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   );
   const [selectedVoiceName, setSelectedVoiceName] = useState<string>(() => loadCookingGuardVoice());
   const [callerName, setCallerName] = useState<string>(() => loadCookingCallerName());
+  const [customVoices, setCustomVoices] = useState<Partial<Record<CustomVoiceSlot, CustomVoiceMeta>>>({});
+
+  useEffect(() => {
+    void getCustomVoiceMetaMap().then((metaMap) => {
+      setCustomVoices(metaMap);
+    });
+  }, []);
 
   const [isRunning, setIsRunning] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
@@ -1170,17 +1196,6 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         : activeVoiceName;
       const greeting = resolveGreetingPrefix();
 
-      if (parseApiKeys(effectiveApiKey).length === 0) {
-        setVoiceStatusText(
-          hasSystemVoiceForLang(activeLang)
-            ? bundle.runtime.voiceNoKeyMode
-            : bundle.runtime.voiceNoSystemVoice
-        );
-        return;
-      }
-
-      setVoiceStatusText(bundle.runtime.voiceLoading(voiceLabel));
-
       const scriptMap: Array<{ key: VoiceScriptKey; text: string }> = [
         {
           key: 'timeout',
@@ -1210,7 +1225,45 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
 
       const isCancelled = () => preloadEpochRef.current !== epoch || (ctx.state as AudioContextState) === 'closed';
-      let loadedCount = 0;
+
+      // Prioritize family-recorded / uploaded custom clips stored locally in IndexedDB
+      const customRecords = await getAllCustomVoices();
+      if (isCancelled()) return;
+      const customSlotSet = new Set<CustomVoiceSlot>();
+      for (const rec of customRecords) {
+        if (!scriptMap.some((item) => item.key === rec.slot)) continue;
+        try {
+          const decoded = await decodeCustomAudioBuffer(ctx, rec.audioBufferData);
+          if (isCancelled()) return;
+          voiceBuffersRef.current[rec.slot] = decoded;
+          customSlotSet.add(rec.slot);
+        } catch {
+          // Ignore corrupted custom clip and allow fallback
+        }
+      }
+
+      const remainingScriptMap = scriptMap.filter(
+        (item) => !customSlotSet.has(item.key as CustomVoiceSlot)
+      );
+
+      if (remainingScriptMap.length === 0) {
+        setVoiceStatusText(bundle.runtime.voiceCustomLoaded);
+        return;
+      }
+
+      if (parseApiKeys(effectiveApiKey).length === 0) {
+        setVoiceStatusText(
+          customSlotSet.size > 0
+            ? bundle.runtime.voiceCustomLoaded
+            : hasSystemVoiceForLang(activeLang)
+              ? bundle.runtime.voiceNoKeyMode
+              : bundle.runtime.voiceNoSystemVoice
+        );
+        return;
+      }
+
+      setVoiceStatusText(bundle.runtime.voiceLoading(voiceLabel));
+      let loadedCount = customSlotSet.size;
 
       const handleClipReady = (key: VoiceScriptKey, pcm: Uint8Array) => {
         if (key !== 'timeout' && key !== 'moved' && key !== 'midway' && key !== 'dismiss') return;
@@ -1231,30 +1284,36 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       };
 
       try {
-        const res = await fetchGeminiVoicePcm(scriptMap, isCancelled, handleClipReady);
+        const res = await fetchGeminiVoicePcm(remainingScriptMap, isCancelled, handleClipReady);
         if (isCancelled()) return;
         if (!res.hasApiKey) {
           setVoiceStatusText(
-            hasSystemVoiceForLang(activeLang)
-              ? bundle.runtime.voiceNoKeyDouble
-              : bundle.runtime.voiceNoSystemVoice
+            customSlotSet.size > 0
+              ? bundle.runtime.voiceCustomLoaded
+              : hasSystemVoiceForLang(activeLang)
+                ? bundle.runtime.voiceNoKeyDouble
+                : bundle.runtime.voiceNoSystemVoice
           );
           return;
         }
         if (res.pcmByKey.size === 0) {
           const hint = res.lastError ? ` (${res.lastError.slice(0, 42)})` : '';
           setVoiceStatusText(
-            hasSystemVoiceForLang(activeLang)
-              ? bundle.runtime.voiceErrorFallback(hint)
-              : bundle.runtime.voiceNoSystemVoice
+            customSlotSet.size > 0
+              ? bundle.runtime.voiceCustomLoaded
+              : hasSystemVoiceForLang(activeLang)
+                ? bundle.runtime.voiceErrorFallback(hint)
+                : bundle.runtime.voiceNoSystemVoice
           );
         }
       } catch {
         if (!isCancelled()) {
           setVoiceStatusText(
-            hasSystemVoiceForLang(activeLang)
-              ? bundle.runtime.voiceNoKeyDouble
-              : bundle.runtime.voiceNoSystemVoice
+            customSlotSet.size > 0
+              ? bundle.runtime.voiceCustomLoaded
+              : hasSystemVoiceForLang(activeLang)
+                ? bundle.runtime.voiceNoKeyDouble
+                : bundle.runtime.voiceNoSystemVoice
           );
         }
       }
@@ -1285,6 +1344,36 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const previewText = bundle.voicePrompts.previewScript(greeting);
 
     try {
+      const preferredCustomSlot = (['timeout', 'moved', 'midway', 'dismiss'] as const).find((s) =>
+        Boolean(customVoices[s])
+      );
+      if (preferredCustomSlot) {
+        const customRec = await getCustomVoice(preferredCustomSlot);
+        if (customRec) {
+          const buf = await decodeCustomAudioBuffer(previewCtx, customRec.audioBufferData);
+          const chimeDelayMs = playThsrDepartureChime(previewCtx, {
+            gentle: true,
+            repeats: 3,
+            volume: volumeRatioRef.current,
+          });
+          const source = previewCtx.createBufferSource();
+          const gain = previewCtx.createGain();
+          source.buffer = buf;
+          gain.gain.value = 1.25 * volumeRatioRef.current;
+          source.connect(gain);
+          gain.connect(previewCtx.destination);
+          source.onended = () => {
+            if (previewCtx && (previewCtx.state as AudioContextState) !== 'closed') {
+              void previewCtx.close().catch(() => {});
+            }
+          };
+          source.start(previewCtx.currentTime + chimeDelayMs / 1000);
+          setPreviewVoiceNotice(bundle.runtime.previewCustomDone);
+          setIsTestingVoice(false);
+          return;
+        }
+      }
+
       const res = await fetchGeminiVoicePcm(
         [{ key: 'preview', text: previewText }],
         () => !previewCtx || (previewCtx.state as AudioContextState) === 'closed'
@@ -1372,6 +1461,103 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setIsTestingVoice(false);
     }
   };
+
+  const saveCustomVoiceClip = useCallback(
+    async (
+      slot: CustomVoiceSlot,
+      source: Blob | ArrayBuffer,
+      meta: { mimeType: string; fileName: string; sourceType: 'record' | 'upload' }
+    ): Promise<{
+      ok: boolean;
+      errorCode?: 'FILE_TOO_LARGE' | 'INVALID_AUDIO' | 'SAVE_FAILED';
+      durationSec?: number;
+    }> => {
+      let rawBuffer: ArrayBuffer;
+      try {
+        rawBuffer = source instanceof ArrayBuffer ? source : await source.arrayBuffer();
+      } catch {
+        return { ok: false, errorCode: 'INVALID_AUDIO' };
+      }
+
+      let durationSec: number;
+      try {
+        durationSec = await validateAndDecodeAudioBytes(rawBuffer);
+      } catch (err: any) {
+        if (err?.message === 'FILE_TOO_LARGE') {
+          return { ok: false, errorCode: 'FILE_TOO_LARGE' };
+        }
+        return { ok: false, errorCode: 'INVALID_AUDIO' };
+      }
+
+      const record = {
+        slot,
+        audioBufferData: rawBuffer,
+        mimeType: meta.mimeType || 'audio/webm',
+        fileName: meta.fileName || `${slot}.audio`,
+        durationSec,
+        sourceType: meta.sourceType,
+        updatedAt: Date.now(),
+      };
+      const saved = await saveCustomVoice(record);
+      if (!saved) {
+        return { ok: false, errorCode: 'SAVE_FAILED' };
+      }
+
+      setCustomVoices((prev) => ({
+        ...prev,
+        [slot]: {
+          slot,
+          fileName: record.fileName,
+          durationSec: record.durationSec,
+          sourceType: record.sourceType,
+          mimeType: record.mimeType,
+          updatedAt: record.updatedAt,
+        },
+      }));
+      return { ok: true, durationSec };
+    },
+    []
+  );
+
+  const deleteCustomVoiceClip = useCallback(async (slot: CustomVoiceSlot) => {
+    await deleteCustomVoice(slot);
+    setCustomVoices((prev) => {
+      const next = { ...prev };
+      delete next[slot];
+      return next;
+    });
+  }, []);
+
+  const previewCustomVoiceSlot = useCallback(async (slot: CustomVoiceSlot) => {
+    const rec = await getCustomVoice(slot);
+    if (!rec) return;
+
+    let ctx: AudioContext | null = null;
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+      const buf = await decodeCustomAudioBuffer(ctx, rec.audioBufferData);
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buf;
+      gain.gain.value = 1.25 * volumeRatioRef.current;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.onended = () => {
+        if (ctx && (ctx.state as AudioContextState) !== 'closed') {
+          void ctx.close().catch(() => {});
+        }
+      };
+      source.start();
+    } catch {
+      if (ctx && (ctx.state as AudioContextState) !== 'closed') {
+        void ctx.close().catch(() => {});
+      }
+    }
+  }, []);
 
   const playSirenBurst = useCallback((gentle = false): number => {
     try {
@@ -1839,6 +2025,10 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         saveSelectedVoiceName,
         callerName,
         saveCallerName,
+        customVoices,
+        saveCustomVoiceClip,
+        deleteCustomVoiceClip,
+        previewCustomVoiceSlot,
         isRunning,
         remainingSeconds,
         elapsedSeconds,

@@ -11,6 +11,7 @@ import {
   getLocalizedVoiceGender,
   getLocalizedVoiceStyle,
 } from '../utils/voices';
+import CustomVoiceRecorderCard from './CustomVoiceRecorderCard';
 import VoicePickerGrid from './VoicePickerGrid';
 
 interface SettingsViewProps {
@@ -330,6 +331,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
                 {t.settings.noCallerBtn}
               </button>
             </div>
+
+            <CustomVoiceRecorderCard />
 
             {/* Alert Volume Control */}
             <div className="p-3.5 rounded-2xl bg-background/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
