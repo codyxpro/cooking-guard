@@ -64,7 +64,7 @@ const VoicePickerGrid: React.FC<VoicePickerGridProps> = ({
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`px-2 py-1 rounded-md text-xs border transition-colors ${
+            className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
               filter === tab.id
                 ? styles.activeTab
                 : 'bg-surface dark:bg-zinc-800/70 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400'
@@ -75,7 +75,7 @@ const VoicePickerGrid: React.FC<VoicePickerGridProps> = ({
         ))}
       </div>
 
-      <div className={`grid ${columnsClass} gap-1.5 ${maxHeightClass} overflow-y-auto pr-1 custom-scrollbar`}>
+      <div className={`grid ${columnsClass} gap-2 ${maxHeightClass} overflow-y-auto pr-1 custom-scrollbar`}>
         {filteredVoices.map((v) => {
           const isSelected = selectedVoice === v.name;
           return (
@@ -83,16 +83,16 @@ const VoicePickerGrid: React.FC<VoicePickerGridProps> = ({
               key={v.name}
               type="button"
               onClick={() => onSelect(v.name)}
-              className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border transition-all text-left min-w-0 ${
+              className={`min-h-[52px] flex items-center gap-2 px-3 py-2 rounded-xl border transition-all text-left min-w-0 ${
                 isSelected
                   ? styles.activeItem
                   : 'bg-surface dark:bg-zinc-800/50 border-zinc-300 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600'
               }`}
             >
-              <span className="text-sm shrink-0">{v.gender === '女聲' ? '👩' : '👨'}</span>
+              <span className="text-base shrink-0" aria-hidden="true">{v.gender === '女聲' ? '👩' : '👨'}</span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium truncate">{v.label}</p>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">{v.style}</p>
+                <p className="text-sm font-medium truncate">{v.label}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 truncate">{v.style}</p>
               </div>
             </button>
           );

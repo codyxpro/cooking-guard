@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import CookingFlameAnimation from './CookingFlameAnimation';
 
 interface RecordingDimOverlayProps {
   isActive: boolean;
@@ -106,52 +107,30 @@ const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
       }}
       className="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center px-6 text-center select-none cursor-pointer animate-fade-in"
     >
-      <div className="max-w-xs space-y-5 pointer-events-none">
+      <div className="max-w-md w-full space-y-5 pointer-events-none">
         {variant === 'cooking' ? (
-          <div className="flex flex-col items-center gap-3">
-            <div className="relative flex items-center justify-center w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/30 shadow-[0_0_28px_rgba(245,158,11,0.22)]">
-              <svg
-                viewBox="0 0 64 64"
-                className="w-11 h-11 animate-pulse drop-shadow-[0_0_12px_rgba(251,146,60,0.65)]"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="cookFlameOuter" x1="0.5" y1="0" x2="0.5" y2="1">
-                    <stop offset="0%" stopColor="#fbbf24" />
-                    <stop offset="55%" stopColor="#f97316" />
-                    <stop offset="100%" stopColor="#dc2626" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M34 6c2 10-5 17-9 22-4 5-6 9-4 15 1-4 4-7 7-8-1 6 2 11 7 14-2-5 1-9 5-12 4 5 6 11 4 17-2 6-8 10-14 10-10 0-18-8-18-19 0-10 6-18 13-25 5-5 8-9 9-14z"
-                  fill="url(#cookFlameOuter)"
-                />
-                <path
-                  d="M32 32c3 4 4 8 2 12-1 3-4 5-7 5-4 0-7-3-7-8 0-4 3-8 6-11 2 2 4 3 6 2z"
-                  fill="#fde68a"
-                  opacity="0.9"
-                />
-              </svg>
-            </div>
-            <span className="text-base font-semibold text-amber-300/90 tracking-wide">
-              {statusLabel}
+          <div className="flex flex-col items-center gap-4">
+            <CookingFlameAnimation size="xl" />
+            <span className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-lg sm:text-xl font-bold text-amber-300/95 tracking-wide">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
+              <span>{statusLabel}</span>
             </span>
           </div>
         ) : (
           <div className="inline-flex items-center gap-2.5 text-zinc-400">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 animate-pulse" />
-            <span className="text-sm font-medium tracking-wide">{statusLabel}</span>
+            <span className="text-lg font-medium tracking-wide">{statusLabel}</span>
           </div>
         )}
 
-        <div className="text-5xl font-mono font-bold text-amber-200/90 tabular-nums tracking-wider">
+        <div className="text-6xl sm:text-7xl font-mono font-bold text-amber-200/95 tabular-nums tracking-wider">
           {durationText}
         </div>
 
-        <p className="text-xs text-zinc-500 leading-relaxed">{subtitle}</p>
+        <p className="text-base text-zinc-400 leading-relaxed">{subtitle}</p>
 
         <div className="pt-4">
-          <span className="inline-block px-4 py-1.5 rounded-full border border-zinc-800 bg-zinc-950/90 text-xs text-zinc-400">
+          <span className="inline-block px-5 py-2.5 rounded-full border border-zinc-700 bg-zinc-950/95 text-base font-medium text-zinc-300">
             輕觸螢幕任意處恢復正常亮度
           </span>
         </div>

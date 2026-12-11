@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type ThemeMode = 'dark' | 'light';
+export type ElderTextSize = 'large' | 'xlarge';
 
 export interface CookingGuardSettings {
   appName: string;
   theme: ThemeMode;
+  elderTextSize: ElderTextSize;
   geminiApiKey: string;
   geminiLiveModel: string;
   autoDimDelay: number;
@@ -15,6 +17,7 @@ const SETTINGS_STORAGE_KEY = 'cooking_guard_settings_v1';
 const DEFAULT_SETTINGS: CookingGuardSettings = {
   appName: '煮食看火守護',
   theme: 'dark',
+  elderTextSize: 'large',
   geminiApiKey: '',
   geminiLiveModel: 'gemini-3.8-live',
   autoDimDelay: 10,
@@ -36,6 +39,7 @@ const loadSettings = (): CookingGuardSettings => {
       ? parsed.appName.trim()
       : DEFAULT_SETTINGS.appName;
     const theme: ThemeMode = parsed.theme === 'light' ? 'light' : 'dark';
+    const elderTextSize: ElderTextSize = parsed.elderTextSize === 'xlarge' ? 'xlarge' : 'large';
     const geminiApiKey = typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : '';
     const geminiLiveModel = typeof parsed.geminiLiveModel === 'string' && VALID_LIVE_MODELS.has(parsed.geminiLiveModel)
       ? parsed.geminiLiveModel
@@ -43,7 +47,7 @@ const loadSettings = (): CookingGuardSettings => {
     const autoDimDelay = typeof parsed.autoDimDelay === 'number' && parsed.autoDimDelay >= 0
       ? parsed.autoDimDelay
       : DEFAULT_SETTINGS.autoDimDelay;
-    return { appName, theme, geminiApiKey, geminiLiveModel, autoDimDelay };
+    return { appName, theme, elderTextSize, geminiApiKey, geminiLiveModel, autoDimDelay };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -51,6 +55,7 @@ const loadSettings = (): CookingGuardSettings => {
 
 interface SettingsContextValue {
   settings: CookingGuardSettings;
+  effectiveApiKey: string;
   updateSettings: (patch: Partial<CookingGuardSettings>) => void;
 }
 
@@ -94,8 +99,13 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     document.title = title;
   }, [settings.appName]);
 
+  const envApiKey = typeof import.meta.env?.VITE_GEMINI_API_KEY === 'string'
+    ? import.meta.env.VITE_GEMINI_API_KEY.trim()
+    : '';
+  const effectiveApiKey = settings.geminiApiKey.trim() || envApiKey;
+
   return (
-    <SettingsContext.Provider value={{ settings, updateSettings }}>
+    <SettingsContext.Provider value={{ settings, effectiveApiKey, updateSettings }}>
       {children}
     </SettingsContext.Provider>
   );

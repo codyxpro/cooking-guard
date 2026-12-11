@@ -16,6 +16,8 @@ import { playThsrDepartureChime } from '../utils/thsrChime';
 import RecordingDimOverlay from '../components/RecordingDimOverlay';
 
 const COOKING_DEFAULT_MINS_KEY = 'cooking_guard_default_mins_v1';
+const COOKING_SELECTED_TASK_KEY = 'cooking_guard_selected_task_v1';
+const COOKING_MOVEMENT_ENABLED_KEY = 'cooking_guard_movement_enabled_v1';
 const COOKING_MIDWAY_ENABLED_KEY = 'cooking_guard_midway_enabled_v1';
 const COOKING_MIDWAY_MINS_KEY = 'cooking_guard_midway_mins_v1';
 const COOKING_DISTANCE_METERS_KEY = 'cooking_guard_distance_m_v1';
@@ -133,6 +135,48 @@ const loadPreferredMidwayEnabled = (): boolean => {
     // Ignore
   }
   return true;
+};
+
+const loadPreferredMovementEnabled = (): boolean => {
+  try {
+    const raw = localStorage.getItem(COOKING_MOVEMENT_ENABLED_KEY);
+    if (raw === 'false') return false;
+  } catch {
+    // Ignore
+  }
+  return true;
+};
+
+const loadPreferredSelectedTask = (presets: CookTaskPreset[]): string => {
+  try {
+    const raw = localStorage.getItem(COOKING_SELECTED_TASK_KEY);
+    if (raw && presets.some((p) => p.id === raw)) return raw;
+  } catch {
+    // Ignore
+  }
+  return presets[0]?.id || 'soup';
+};
+
+/** Score SpeechSynthesis voices so Natural/Online zh-TW voices beat legacy robotic SAPI voices. */
+const pickBestChineseSpeechVoice = (voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined => {
+  const zhVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('zh') || v.lang.toLowerCase().includes('cmn'));
+  if (zhVoices.length === 0) return undefined;
+
+  const scoreVoice = (v: SpeechSynthesisVoice): number => {
+    const lang = v.lang.toLowerCase();
+    const name = v.name.toLowerCase();
+    let score = 0;
+    if (lang.includes('zh-tw') || lang.includes('zh_tw') || lang.includes('hant-tw')) score += 100;
+    else if (lang.includes('zh-hk')) score += 40;
+    else score += 20;
+
+    if (/natural|online|neural|hsiaochen|hsiaoyu|yunjhe|google|meijia|sinji/.test(name)) score += 80;
+    if (/hanhan|zhiwei|yating|desktop/.test(name)) score -= 50;
+    if (!v.localService) score += 15;
+    return score;
+  };
+
+  return [...zhVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
 };
 
 const loadCookingCallerName = (): string => {
@@ -296,7 +340,7 @@ const synthesizeBatchWithGeminiLive = (params: {
       if (turnTimer !== null) window.clearTimeout(turnTimer);
       turnTimer = window.setTimeout(() => {
         finish(`模型 ${modelName} 語音生成逾時`);
-      }, 9000);
+      }, 12000);
 
       try {
         await sessionObj.sendClientContent({
@@ -321,7 +365,7 @@ const synthesizeBatchWithGeminiLive = (params: {
       if (!startedSending && !settled) {
         finish(`模型 ${modelName} 握手逾時`);
       }
-    }, 4500);
+    }, 7000);
 
     try {
       const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
@@ -514,15 +558,15 @@ export const useCookingGuard = (): CookingGuardContextValue => {
 };
 
 export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { settings } = useSettings();
+  const { settings, effectiveApiKey } = useSettings();
   const { requestWakeLock, releaseWakeLock } = useWakeLock(settings.appName);
 
   const [taskPresets, setTaskPresets] = useState<CookTaskPreset[]>(() => loadTaskPresets());
-  const [selectedTaskId, setSelectedTaskId] = useState<string>('soup');
+  const [selectedTaskId, setSelectedTaskIdState] = useState<string>(() => loadPreferredSelectedTask(loadTaskPresets()));
   const [targetMinutes, setTargetMinutes] = useState<number>(() =>
     loadClampedNumber(COOKING_DEFAULT_MINS_KEY, 10, 1, 180)
   );
-  const [enableMovementGuard, setEnableMovementGuard] = useState<boolean>(true);
+  const [enableMovementGuard, setEnableMovementGuardState] = useState<boolean>(() => loadPreferredMovementEnabled());
   const [movementDistanceMeters, setMovementDistanceMeters] = useState<MovementSensitivityMeters>(() =>
     loadPreferredDistance()
   );
@@ -564,7 +608,9 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const lastMidwayAtRef = useRef<number>(0);
   const timerIntervalRef = useRef<number | null>(null);
   const alarmLoopRef = useRef<number | null>(null);
+  const alarmEpochRef = useRef<number>(0);
   const voiceDelayTimeoutRef = useRef<number | null>(null);
+  const voiceFinishSafetyTimerRef = useRef<number | null>(null);
   const geoWatchIdRef = useRef<number | null>(null);
   const driftVerifyTimeoutRef = useRef<number | null>(null);
   const homeCoordsRef = useRef<{ lat: number; lon: number; accuracy: number } | null>(null);
@@ -579,6 +625,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const silentGainRef = useRef<GainNode | null>(null);
   const silentOscRef = useRef<OscillatorNode | null>(null);
   const activeVoiceSourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const preloadEpochRef = useRef<number>(0);
   const voiceBuffersRef = useRef<{
     timeout: AudioBuffer | null;
@@ -622,6 +669,24 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const savePreferredMinutes = (mins: number) => {
     setTargetMinutes(saveClampedNumber(COOKING_DEFAULT_MINS_KEY, mins, 1, 180));
   };
+
+  const setSelectedTaskId = useCallback((id: string) => {
+    setSelectedTaskIdState(id);
+    try {
+      localStorage.setItem(COOKING_SELECTED_TASK_KEY, id);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const setEnableMovementGuard = useCallback((enabled: boolean) => {
+    setEnableMovementGuardState(enabled);
+    try {
+      localStorage.setItem(COOKING_MOVEMENT_ENABLED_KEY, String(enabled));
+    } catch {
+      // Ignore
+    }
+  }, []);
 
   const setEnableMidwayCheckIn = useCallback((enabled: boolean) => {
     setEnableMidwayCheckInState(enabled);
@@ -788,14 +853,24 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       window.clearTimeout(voiceDelayTimeoutRef.current);
       voiceDelayTimeoutRef.current = null;
     }
+    if (voiceFinishSafetyTimerRef.current !== null) {
+      window.clearTimeout(voiceFinishSafetyTimerRef.current);
+      voiceFinishSafetyTimerRef.current = null;
+    }
     if (activeVoiceSourceRef.current) {
       try {
+        activeVoiceSourceRef.current.onended = null;
         activeVoiceSourceRef.current.stop();
         activeVoiceSourceRef.current.disconnect();
       } catch {
         // Ignore
       }
       activeVoiceSourceRef.current = null;
+    }
+    if (activeUtteranceRef.current) {
+      activeUtteranceRef.current.onend = null;
+      activeUtteranceRef.current.onerror = null;
+      activeUtteranceRef.current = null;
     }
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -806,28 +881,69 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, []);
 
-  const speakSystemFallback = useCallback((text: string, allowWhileIdle = true) => {
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const warmVoices = () => {
+      try {
+        window.speechSynthesis.getVoices();
+      } catch {
+        // Ignore
+      }
+    };
+    warmVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', warmVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', warmVoices);
+    };
+  }, []);
+
+  const speakSystemFallback = useCallback((text: string, allowWhileIdle = true, onDone?: () => void) => {
+    let finished = false;
+    const finishOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (voiceFinishSafetyTimerRef.current !== null) {
+        window.clearTimeout(voiceFinishSafetyTimerRef.current);
+        voiceFinishSafetyTimerRef.current = null;
+      }
+      onDone?.();
+    };
+
     try {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      if (!allowWhileIdle && isRunningRef.current) return;
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        finishOnce();
+        return;
+      }
+      if (!allowWhileIdle && isRunningRef.current) {
+        finishOnce();
+        return;
+      }
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'zh-TW';
-      utter.rate = 0.96;
+      utter.rate = 0.94;
+      utter.pitch = 1.02;
       utter.volume = 1;
       const voices = window.speechSynthesis.getVoices();
-      const twVoice =
-        voices.find((v) => v.lang.toLowerCase().includes('zh-tw')) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
+      const twVoice = pickBestChineseSpeechVoice(voices);
       if (twVoice) utter.voice = twVoice;
+      if (onDone) {
+        utter.onend = finishOnce;
+        utter.onerror = finishOnce;
+        voiceFinishSafetyTimerRef.current = window.setTimeout(
+          finishOnce,
+          Math.max(4500, text.length * 360)
+        );
+      }
+      activeUtteranceRef.current = utter;
       window.speechSynthesis.speak(utter);
     } catch {
-      // Ignore unsupported speechSynthesis
+      finishOnce();
     }
   }, []);
 
   const playVoiceAlert = useCallback(
-    (kind: 'timeout' | 'moved' | 'midway', fallbackText: string, delayAfterSirenMs = 0) => {
+    (kind: 'timeout' | 'moved' | 'midway', fallbackText: string, delayAfterSirenMs = 0, onFinished?: () => void) => {
       stopVoicePlayback();
       suppressVoiceUntilRef.current = Math.max(suppressVoiceUntilRef.current, Date.now() + 300);
 
@@ -845,11 +961,26 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             gain.gain.value = 1.25;
             source.connect(gain);
             gain.connect(ctx.destination);
-            source.onended = () => {
+
+            let finished = false;
+            const finishOnce = () => {
+              if (finished) return;
+              finished = true;
+              if (voiceFinishSafetyTimerRef.current !== null) {
+                window.clearTimeout(voiceFinishSafetyTimerRef.current);
+                voiceFinishSafetyTimerRef.current = null;
+              }
               if (activeVoiceSourceRef.current === source) {
                 activeVoiceSourceRef.current = null;
               }
+              onFinished?.();
             };
+
+            source.onended = finishOnce;
+            if (onFinished) {
+              const durationMs = Math.ceil((cachedBuffer.duration || 4) * 1000) + 1500;
+              voiceFinishSafetyTimerRef.current = window.setTimeout(finishOnce, durationMs);
+            }
             activeVoiceSourceRef.current = source;
             source.start();
             return;
@@ -857,7 +988,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             // Fall through to system speech synthesis
           }
         }
-        speakSystemFallback(fallbackText, true);
+        speakSystemFallback(fallbackText, true, onFinished);
       };
 
       if (delayAfterSirenMs > 0) {
@@ -922,7 +1053,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         onClipReady?.(key, pcm);
       };
 
-      const apiKeys = parseApiKeys(settings.geminiApiKey);
+      const apiKeys = parseApiKeys(effectiveApiKey);
       if (missingItems.length === 0) {
         return { pcmByKey, voiceLabel, hasApiKey: true, fromCacheOnly: true };
       }
@@ -988,7 +1119,8 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
                     },
                   },
                 });
-                const b64 = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                const parts = response.candidates?.[0]?.content?.parts;
+                const b64 = parts?.find((p: any) => p?.inlineData?.data)?.inlineData?.data;
                 if (b64) {
                   persistAndEmit(item.key, base64ToBytes(b64));
                   done = true;
@@ -1005,7 +1137,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       return { pcmByKey, voiceLabel, lastError, hasApiKey: true, fromCacheOnly: false };
     },
-    [settings.geminiApiKey, settings.geminiLiveModel]
+    [effectiveApiKey, settings.geminiLiveModel]
   );
 
   const preloadVoices = useCallback(
@@ -1022,7 +1154,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const voiceLabel = voiceOption ? `${voiceOption.label}・${voiceOption.style}` : activeVoiceName;
       const greeting = resolveGreetingPrefix();
 
-      if (parseApiKeys(settings.geminiApiKey).length === 0) {
+      if (parseApiKeys(effectiveApiKey).length === 0) {
         setVoiceStatusText('🚄 啟用「高鐵啟程三連音＋系統中文語音」守護（免 Key 模式）');
         return;
       }
@@ -1095,7 +1227,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         }
       }
     },
-    [fetchGeminiVoicePcm, settings.geminiApiKey]
+    [fetchGeminiVoicePcm, effectiveApiKey]
   );
 
   const handlePreviewVoice = async () => {
@@ -1129,11 +1261,13 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
         window.setTimeout(() => {
           speakSystemFallback(previewText, true);
+        }, chimeDelayMs);
+        window.setTimeout(() => {
           if (previewCtx && (previewCtx.state as AudioContextState) !== 'closed') {
             void previewCtx.close().catch(() => {});
           }
-        }, chimeDelayMs);
-        setPreviewVoiceNotice('🚄🔊 未設定 API Key，已播「高鐵啟程三連音＋系統中文語音」（可在設定填入 Key 啟用 AI 人聲）');
+        }, chimeDelayMs + 950);
+        setPreviewVoiceNotice('🚄🔊 未設定 API Key，已播「高鐵啟程三連音＋系統中文語音」（可在設定填入 Key 啟用真人聲線）');
         setIsTestingVoice(false);
         return;
       }
@@ -1144,10 +1278,12 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
         window.setTimeout(() => {
           speakSystemFallback(previewText, true);
+        }, chimeDelayMs);
+        window.setTimeout(() => {
           if (previewCtx && (previewCtx.state as AudioContextState) !== 'closed') {
             void previewCtx.close().catch(() => {});
           }
-        }, chimeDelayMs);
+        }, chimeDelayMs + 950);
         setPreviewVoiceNotice(`⚠️ AI 語音連線失敗${errHint}，已改播「高鐵警示音＋系統中文語音」`);
         setIsTestingVoice(false);
         return;
@@ -1203,8 +1339,9 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, []);
 
   const stopAlarmLoop = useCallback(() => {
+    alarmEpochRef.current += 1;
     if (alarmLoopRef.current !== null) {
-      window.clearInterval(alarmLoopRef.current);
+      window.clearTimeout(alarmLoopRef.current);
       alarmLoopRef.current = null;
     }
     stopVoicePlayback();
@@ -1218,6 +1355,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
 
       stopAlarmLoop();
+      const epoch = ++alarmEpochRef.current;
 
       const greeting = resolveGreetingPrefix();
       const voiceText =
@@ -1225,13 +1363,16 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
           ? `${greeting}緊急提醒！偵測到手機移動約 ${Math.round(distanceM || movementDistanceMeters)} 公尺，請立刻檢查家中爐火狀況或折返！`
           : `${greeting}提醒你！廚房${activeTask.label}已經到達預設時間，請立刻確認爐台火源是否安全！`;
 
-      const fireOnce = () => {
+      const runCycle = () => {
+        if (alarmEpochRef.current !== epoch || !isRunningRef.current) return;
         const chimeDelayMs = playSirenBurst(false);
-        playVoiceAlert(reason, voiceText, chimeDelayMs);
+        playVoiceAlert(reason, voiceText, chimeDelayMs, () => {
+          if (alarmEpochRef.current !== epoch || !isRunningRef.current) return;
+          alarmLoopRef.current = window.setTimeout(runCycle, 2200);
+        });
       };
 
-      fireOnce();
-      alarmLoopRef.current = window.setInterval(fireOnce, 9500);
+      runCycle();
     },
     [activeTask.label, movementDistanceMeters, playSirenBurst, playVoiceAlert, stopAlarmLoop]
   );
@@ -1657,49 +1798,49 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
     >
       {children}
 
-      {/* Global Emergency Full-Screen Bright Alert Modal */}
+      {/* Global Emergency Full-Screen Bright Alert Modal (Elder-friendly large text & buttons) */}
       {alarmReason && typeof document !== 'undefined' && createPortal(
         <div
           role="alertdialog"
           aria-modal="true"
           aria-label="緊急關火提醒"
-          className="fixed inset-0 z-[1000] bg-red-950/95 backdrop-blur-md flex items-center justify-center p-5 animate-fade-in"
+          className="fixed inset-0 z-[1000] bg-red-950/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fade-in"
         >
-          <div className="w-full max-w-md bg-zinc-950 border-2 border-red-500 rounded-3xl p-6 text-center space-y-5 shadow-[0_0_50px_rgba(239,68,68,0.55)]">
-            <div className="w-20 h-20 mx-auto rounded-full bg-red-500/20 border-2 border-red-500 flex items-center justify-center text-4xl animate-bounce">
+          <div className="w-full max-w-lg bg-zinc-950 border-4 border-red-500 rounded-3xl p-6 sm:p-8 text-center space-y-6 shadow-[0_0_50px_rgba(239,68,68,0.6)]">
+            <div className="w-24 h-24 mx-auto rounded-full bg-red-500/20 border-2 border-red-500 flex items-center justify-center text-5xl animate-bounce" aria-hidden="true">
               🚨
             </div>
-            <div className="space-y-2">
-              <h3 className="text-xl sm:text-2xl font-bold text-red-400">
+            <div className="space-y-3">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-red-400 leading-snug">
                 {alarmReason === 'moved'
                   ? `偵測到離家移動（約 ${movedDistanceMeters ?? movementDistanceMeters} 公尺）！`
                   : '煮食時間到！請立刻去關火！'}
-              </h3>
-              <p className="text-sm text-zinc-200 leading-relaxed">
+              </h2>
+              <p className="text-lg sm:text-xl text-zinc-100 leading-relaxed">
                 {alarmReason === 'moved'
-                  ? `您的「${activeTask.label}」看火守護尚未按下「已關火」，請馬上檢查瓦斯爐是否關閉或盡速折返！`
-                  : `廚房的「${activeTask.label}」已經煮了 ${formatCountdown(elapsedSeconds)}，還沒確認關火前提醒會持續響聲！`}
+                  ? `「${activeTask.label}」尚未按下關火，請馬上檢查瓦斯爐是否關閉或盡速折返！`
+                  : `廚房的「${activeTask.label}」已經煮了 ${formatCountdown(elapsedSeconds)}，沒確認關火前會持續提醒！`}
               </p>
             </div>
-            <div className="space-y-2.5 pt-2">
+            <div className="space-y-3 pt-2">
               <button
                 type="button"
                 onClick={() => handleConfirmStoveOff('button')}
-                className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg transition-colors"
+                className="w-full min-h-[68px] py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xl sm:text-2xl shadow-lg transition-colors"
               >
-                ✅ 我已關閉瓦斯爐（解除警報）
+                ✅ 我已關閉瓦斯爐（停止提醒）
               </button>
               {enableVoiceDismiss && voiceSupported && (
-                <p className="text-xs text-emerald-300/95 bg-emerald-500/10 border border-emerald-500/30 rounded-xl py-1.5 px-3">
-                  {voiceListenStatusText || '🎙️ 語音待命中：隨時直接說「我關火了」、「關好了」或「解除」即可取消警報'}
+                <p className="text-base sm:text-lg text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 rounded-2xl py-2.5 px-4 font-medium">
+                  {voiceListenStatusText || '🎙️ 可直接說「我關火了」或「解除」來停止提醒'}
                 </p>
               )}
               <button
                 type="button"
                 onClick={() => handleExtendMinutes(5)}
-                className="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-sm font-medium transition-colors"
+                className="w-full min-h-[56px] py-3.5 px-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border-2 border-zinc-600 text-zinc-100 text-lg font-bold transition-colors"
               >
-                ⏱️ 人還在現場顧火，延長 5 分鐘
+                ⏱️ 人還在現場顧火，再多煮 5 分鐘
               </button>
             </div>
           </div>

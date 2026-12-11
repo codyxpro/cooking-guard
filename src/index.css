@@ -69,3 +69,76 @@ body {
   background: var(--scrollbar-thumb);
   border-radius: 3px;
 }
+
+@keyframes flameFlicker {
+  0%, 100% {
+    transform: translateY(0) scaleX(1) scaleY(1) rotate(-1deg);
+  }
+  25% {
+    transform: translateY(-2px) scaleX(0.96) scaleY(1.06) rotate(1.5deg);
+  }
+  50% {
+    transform: translateY(-1px) scaleX(1.04) scaleY(0.96) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateY(-3px) scaleX(0.97) scaleY(1.05) rotate(1deg);
+  }
+}
+
+@keyframes flameCore {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateY(-2px) scale(1.08, 0.94);
+    opacity: 1;
+  }
+}
+
+@keyframes flameGlow {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes flameSpark {
+  0% {
+    transform: translateY(4px) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-16px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.animate-flame-flicker {
+  transform-origin: 50% 85%;
+  animation: flameFlicker 1.35s ease-in-out infinite;
+}
+
+.animate-flame-core {
+  transform-origin: 50% 85%;
+  animation: flameCore 0.95s ease-in-out infinite;
+}
+
+.animate-flame-glow {
+  animation: flameGlow 1.8s ease-in-out infinite;
+}
+
+.animate-flame-spark-1 {
+  animation: flameSpark 1.6s ease-out infinite;
+}
+
+.animate-flame-spark-2 {
+  animation: flameSpark 2.1s ease-out 0.65s infinite;
+}
