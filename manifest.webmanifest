@@ -1,0 +1,19 @@
+{
+  "name": "煮食提醒小幫手",
+  "short_name": "煮食提醒小幫手",
+  "description": "專為家庭廚房設計的輕量級安全倒數、GPS 離家複測急響、中途溫馨關切與語音聲控解除守護工具",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1622",
+  "theme_color": "#0b1622",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
