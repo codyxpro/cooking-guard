@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --color-background: 11 22 34;
+  --color-surface: 19 34 56;
+  --color-primary: 245 158 11;
+  --color-secondary: 239 68 68;
+  --color-accent: 251 191 36;
+  --color-text: 241 245 249;
+  --color-icon: 148 163 184;
+  --color-muted: 161 161 170;
+  --color-border: 63 63 70;
+  --scrollbar-thumb: #71717a;
+  --scrollbar-track: transparent;
+}
+
+html.light {
+  color-scheme: light;
+  --color-background: 248 250 252;
+  --color-surface: 255 255 255;
+  --color-primary: 217 119 6;
+  --color-secondary: 220 38 38;
+  --color-accent: 245 158 11;
+  --color-text: 15 23 42;
+  --color-icon: 100 116 139;
+  --color-muted: 100 116 139;
+  --color-border: 226 232 240;
+  --scrollbar-thumb: #cbd5e1;
+}
+
+body {
+  margin: 0;
+  background-color: rgb(var(--color-background));
+  color: rgb(var(--color-text));
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+:where(button, a, select, input, textarea, [role="button"]):focus-visible {
+  outline: 2px solid rgb(var(--color-primary));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
