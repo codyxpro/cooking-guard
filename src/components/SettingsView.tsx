@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ElderTextSize, useSettings } from '../contexts/SettingsContext';
 import {
   MovementSensitivityMeters,
   useCookingGuard,
 } from '../contexts/CookingGuardContext';
-import { LANGUAGE_OPTIONS } from '../i18n/translations';
+import { hasSystemVoiceForLang, LANGUAGE_OPTIONS } from '../i18n/translations';
 import { parseApiKeys, testGeminiLiveConnection } from '../utils/liveHelpers';
 import {
   findVoiceOption,
@@ -47,11 +47,22 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
 
   const [showKey, setShowKey] = useState(false);
   const [isTestingConn, setIsTestingConn] = useState(false);
+  const [hasSystemVoice, setHasSystemVoice] = useState(() => hasSystemVoiceForLang(settings.language));
   const [testResult, setTestResult] = useState<{
     success: boolean;
     workingModel?: string;
     message: string;
   } | null>(null);
+
+  useEffect(() => {
+    const syncVoiceSupport = () => setHasSystemVoice(hasSystemVoiceForLang(settings.language));
+    syncVoiceSupport();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener?.('voiceschanged', syncVoiceSupport);
+      return () => window.speechSynthesis.removeEventListener?.('voiceschanged', syncVoiceSupport);
+    }
+    return undefined;
+  }, [settings.language]);
 
   const parsedUserKeys = parseApiKeys(settings.geminiApiKey);
   const effectiveKeys = parseApiKeys(effectiveApiKey);
@@ -144,6 +155,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
               );
             })}
           </div>
+          {!hasApiKey && !hasSystemVoice && (
+            <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/45 text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
+              {t.settings.missingSystemVoiceHint}
+            </div>
+          )}
         </section>
 
         {/* Section 1: Voice & Gemini API */}
