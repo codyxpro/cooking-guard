@@ -50,8 +50,8 @@ const CookingGuardView: React.FC = () => {
   const hasApiKey = parseApiKeys(effectiveApiKey).length > 0;
   const activeVoiceOption = findVoiceOption(selectedVoiceName);
   const voiceSummary = hasApiKey
-    ? `AI 真人語音：${activeVoiceOption?.label || selectedVoiceName}`
-    : '系統語音（未設 Key）';
+    ? activeVoiceOption?.label || selectedVoiceName
+    : '系統語音';
 
   const totalPlannedSeconds = Math.max(60, targetMinutes * 60);
   const progressPercent = isRunning
@@ -63,23 +63,24 @@ const CookingGuardView: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] gap-4 overflow-y-auto custom-scrollbar animate-fade-in">
-      {/* Simple Header */}
-      <header className="shrink-0 flex items-center justify-between gap-3 pb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div className="flex flex-col h-full min-h-0 w-full max-w-2xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] gap-2.5 sm:gap-3 animate-fade-in">
+      {/* Always-Visible Pinned Top Header */}
+      <header className="shrink-0 flex items-center justify-between gap-2 pb-2 border-b border-zinc-200/80 dark:border-zinc-800/80">
         <h1
-          className={`font-extrabold text-content tracking-tight flex items-center gap-2 min-w-0 text-balance ${
-            isXLarge ? 'text-2xl sm:text-4xl' : 'text-2xl sm:text-3xl'
+          className={`font-extrabold text-content tracking-tight flex items-center gap-1.5 min-w-0 truncate ${
+            isXLarge ? 'text-xl sm:text-3xl' : 'text-xl sm:text-2xl'
           }`}
         >
-          <span aria-hidden="true">🔥</span>
-          <span className="break-words">{settings.appName || '煮食看火守護'}</span>
+          <span aria-hidden="true" className="shrink-0">🔥</span>
+          <span className="truncate">{settings.appName || '煮食看火守護'}</span>
         </h1>
 
         {!isRunning && (
           <button
             type="button"
             onClick={() => setViewMode('settings')}
-            className="min-h-[48px] px-4 py-2 rounded-2xl bg-surface/95 hover:bg-amber-500/15 border border-zinc-300 dark:border-zinc-700 text-base sm:text-lg font-bold text-content transition-colors flex items-center gap-1.5 shadow-sm shrink-0"
+            aria-label="開啟家屬與系統設定"
+            className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-sm sm:text-base font-bold text-content transition-colors flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
           >
             <span aria-hidden="true">⚙️</span>
             <span>設定</span>
@@ -87,325 +88,301 @@ const CookingGuardView: React.FC = () => {
         )}
       </header>
 
-      {completionMessage && !isRunning && (
-        <div
-          role="status"
-          className={`shrink-0 w-full px-4 py-3.5 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/50 text-emerald-900 dark:text-emerald-200 font-bold text-center leading-relaxed animate-fade-in-up ${
-            isXLarge ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'
-          }`}
-        >
-          {completionMessage}
-        </div>
-      )}
+      {/* Main Body (fits in 1 mobile screen, scrolls gracefully only on tiny viewports) */}
+      <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5 overflow-y-auto custom-scrollbar">
+        {completionMessage && !isRunning && (
+          <div
+            role="status"
+            className={`shrink-0 w-full px-3.5 py-2.5 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/50 text-emerald-900 dark:text-emerald-200 font-bold text-center leading-snug animate-fade-in-up ${
+              isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
+            }`}
+          >
+            {completionMessage}
+          </div>
+        )}
 
-      {!isRunning ? (
-        /* Elder-Friendly Idle Screen: 3 Simple Steps */
-        <div className="flex-1 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            {/* Step 1: Choose Cooking Task */}
-            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-lg space-y-3">
-              <h2
-                className={`font-bold text-content flex items-center gap-2 ${
-                  isXLarge ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'
-                }`}
-              >
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-600 text-white text-sm font-extrabold shrink-0">
-                  1
-                </span>
-                <span>請問現在要煮什麼？</span>
-              </h2>
+        {!isRunning ? (
+          /* Single-Screen Elder-Friendly Home Layout */
+          <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5 sm:gap-3.5">
+            <div className="space-y-2.5 sm:space-y-3.5">
+              {/* Step 1: Compact 2x2 Cooking Task Cards */}
+              <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2">
+                <h2
+                  className={`font-bold text-content flex items-center gap-2 ${
+                    isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
+                  }`}
+                >
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-extrabold shrink-0">
+                    1
+                  </span>
+                  <span>請問現在要煮什麼？</span>
+                </h2>
 
-              <div className="grid grid-cols-2 gap-3">
-                {taskPresets.map((task) => {
-                  const active = selectedTaskId === task.id;
-                  return (
-                    <button
-                      key={task.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedTaskId(task.id);
-                        savePreferredMinutes(task.defaultMinutes);
-                      }}
-                      aria-pressed={active}
-                      className={`min-h-[92px] p-3.5 rounded-2xl border-2 text-left transition-all flex flex-col justify-between gap-1.5 ${
-                        active
-                          ? 'bg-amber-500/20 border-amber-500 text-content shadow-md'
-                          : 'bg-background/70 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 w-full">
-                        <span className={isXLarge ? 'text-4xl' : 'text-3xl'} aria-hidden="true">
+                <div className="grid grid-cols-2 gap-2">
+                  {taskPresets.map((task) => {
+                    const active = selectedTaskId === task.id;
+                    return (
+                      <button
+                        key={task.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTaskId(task.id);
+                          savePreferredMinutes(task.defaultMinutes);
+                        }}
+                        aria-pressed={active}
+                        className={`min-h-[60px] sm:min-h-[72px] px-2.5 sm:px-3.5 py-2 rounded-xl sm:rounded-2xl border-2 text-left transition-all flex items-center gap-2 sm:gap-3 ${
+                          active
+                            ? 'bg-amber-500/20 border-amber-500 text-content shadow-sm'
+                            : 'bg-background/70 border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-amber-500/50'
+                        }`}
+                      >
+                        <span className={`${isXLarge ? 'text-3xl' : 'text-2xl sm:text-3xl'} shrink-0`} aria-hidden="true">
                           {task.icon}
                         </span>
-                        {active && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs sm:text-sm font-bold shrink-0">
-                            ✓ 已選
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        <p
-                          className={`font-extrabold leading-snug ${
-                            isXLarge ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'
-                          }`}
-                        >
-                          {task.label}
-                        </p>
-                        <p
-                          className={`text-zinc-600 dark:text-zinc-400 font-semibold mt-0.5 ${
-                            isXLarge ? 'text-lg' : 'text-base'
-                          }`}
-                        >
-                          {task.defaultMinutes} 分鐘
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Step 2: Big Tap-to-Adjust Timer */}
-            <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-lg space-y-3.5">
-              <h2
-                className={`font-bold text-content flex items-center gap-2 ${
-                  isXLarge ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'
-                }`}
-              >
-                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-600 text-white text-sm font-extrabold shrink-0">
-                  2
-                </span>
-                <span>多久後提醒我？</span>
-              </h2>
-
-              {/* Unambiguous Stepper Flanking the Time Readout */}
-              <div className="flex items-center justify-between gap-2 sm:gap-3 bg-background/60 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-2.5 sm:p-3">
-                <button
-                  type="button"
-                  onClick={() => adjustMinutes(-1)}
-                  disabled={targetMinutes <= 1}
-                  aria-label="減少 1 分鐘"
-                  className={`min-h-[56px] px-4 sm:px-5 py-2.5 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
-                    isXLarge ? 'text-xl' : 'text-lg'
-                  }`}
-                >
-                  減 1 分
-                </button>
-
-                <div
-                  aria-live="polite"
-                  className={`font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums text-center px-2 ${
-                    isXLarge ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'
-                  }`}
-                >
-                  {targetMinutes}{' '}
-                  <span className="text-lg sm:text-2xl font-sans font-bold">分鐘</span>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`font-extrabold leading-tight truncate ${
+                              isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
+                            }`}
+                          >
+                            {task.label}
+                          </p>
+                          <p
+                            className={`font-semibold mt-0.5 ${
+                              active ? 'text-amber-700 dark:text-amber-300' : 'text-zinc-500 dark:text-zinc-400'
+                            } ${isXLarge ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'}`}
+                          >
+                            {active ? `✓ ${task.defaultMinutes} 分鐘` : `${task.defaultMinutes} 分鐘`}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
+              </section>
 
-                <button
-                  type="button"
-                  onClick={() => adjustMinutes(1)}
-                  disabled={targetMinutes >= 180}
-                  aria-label="增加 1 分鐘"
-                  className={`min-h-[56px] px-4 sm:px-5 py-2.5 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
-                    isXLarge ? 'text-xl' : 'text-lg'
+              {/* Step 2: Compact Unambiguous Stepper & Presets */}
+              <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-md space-y-2">
+                <h2
+                  className={`font-bold text-content flex items-center gap-2 ${
+                    isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                   }`}
                 >
-                  加 1 分
-                </button>
-              </div>
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-extrabold shrink-0">
+                    2
+                  </span>
+                  <span>多久後提醒我？</span>
+                </h2>
 
-              {/* Quick Common Presets */}
-              <div className="grid grid-cols-4 gap-2">
-                {[5, 10, 15, 30].map((mins) => (
+                <div className="flex items-center justify-between gap-2 bg-background/60 border border-zinc-200 dark:border-zinc-800 rounded-xl sm:rounded-2xl p-1.5 sm:p-2">
                   <button
-                    key={mins}
                     type="button"
-                    onClick={() => savePreferredMinutes(mins)}
-                    className={`min-h-[48px] py-2 rounded-xl border-2 font-bold transition-all whitespace-nowrap ${
-                      isXLarge ? 'text-lg' : 'text-base'
-                    } ${
-                      targetMinutes === mins
-                        ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                        : 'bg-background/60 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
+                    onClick={() => adjustMinutes(-1)}
+                    disabled={targetMinutes <= 1}
+                    aria-label="減少 1 分鐘"
+                    className={`min-h-[48px] px-3.5 sm:px-5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
+                      isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                     }`}
                   >
-                    {mins} 分鐘
+                    減 1 分
                   </button>
-                ))}
-              </div>
-            </section>
-          </div>
 
-          {/* Step 3: Dominant Start Action */}
-          <section className="shrink-0 space-y-3 pt-1">
-            {previewVoiceNotice && (
-              <div
-                role="status"
-                className={`px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-center font-medium leading-relaxed ${
-                  isXLarge ? 'text-lg' : 'text-base'
-                }`}
-              >
-                {previewVoiceNotice}
-              </div>
-            )}
+                  <div
+                    aria-live="polite"
+                    className={`font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums text-center px-1 ${
+                      isXLarge ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-4xl'
+                    }`}
+                  >
+                    {targetMinutes}{' '}
+                    <span className="text-base sm:text-xl font-sans font-bold">分鐘</span>
+                  </div>
 
-            <button
-              type="button"
-              onClick={handleStartGuard}
-              className={`w-full min-h-[80px] py-5 px-5 rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/30 transition-all active:scale-[0.99] flex items-center justify-center gap-3 ${
-                isXLarge ? 'text-2xl sm:text-3xl' : 'text-2xl'
-              }`}
-            >
-              <span aria-hidden="true">🔥</span>
-              <span>開始看火提醒（{targetMinutes} 分鐘）</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePreviewVoice}
-              disabled={isTestingVoice}
-              className={`w-full min-h-[56px] py-3 px-4 rounded-2xl bg-surface/95 hover:bg-amber-500/10 border-2 border-zinc-300 dark:border-zinc-700 text-content font-bold transition-colors flex flex-wrap items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
-                isXLarge ? 'text-xl' : 'text-lg'
-              }`}
-            >
-              <span>{isTestingVoice ? '⏳ 正在載入聲音...' : '🔊 先聽看看提醒聲音'}</span>
-              <span className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">
-                （{voiceSummary}）
-              </span>
-            </button>
-
-            <p
-              className={`text-center text-amber-900 dark:text-amber-200/90 bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-2.5 leading-relaxed ${
-                isXLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-              }`}
-            >
-              💡 開始後請<strong>勿按電源鍵鎖屏</strong>（螢幕會自動變暗省電），煮好或要出門請記得關火。
-            </p>
-          </section>
-        </div>
-      ) : (
-        /* Elder-Friendly Running Guard Screen */
-        <div className="flex-1 flex items-center justify-center py-2">
-          <div className="w-full bg-surface/95 border-2 border-amber-500/60 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 animate-fade-in-up">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-red-500/15 border border-red-500/45 text-red-700 dark:text-red-300 font-bold ${
-                  isXLarge ? 'text-xl' : 'text-lg'
-                }`}
-              >
-                <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" aria-hidden="true" />
-                {activeTask.icon} {activeTask.label}・看火中
-              </span>
-              <span
-                className={`font-mono font-bold text-zinc-600 dark:text-zinc-300 ${
-                  isXLarge ? 'text-lg' : 'text-base'
-                }`}
-              >
-                已開火 {formatCountdown(elapsedSeconds)}
-              </span>
-            </div>
-
-            <div className="text-center py-2 space-y-3">
-              <CookingFlameAnimation size={isXLarge ? 'xl' : 'lg'} />
-              <p className={`text-zinc-600 dark:text-zinc-300 font-semibold ${isXLarge ? 'text-xl' : 'text-lg'}`}>
-                距離提醒還有
-              </p>
-              <div
-                className={`font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums tracking-wider ${
-                  isXLarge ? 'text-7xl sm:text-8xl' : 'text-6xl sm:text-7xl'
-                }`}
-              >
-                {formatCountdown(remainingSeconds)}
-              </div>
-              <div className="w-full h-3.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-amber-500 to-red-500 transition-all duration-1000"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Simplified, Large-Print Status Cards */}
-            <div className="space-y-2">
-              {voiceStatusText && (
-                <div
-                  className={`px-4 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-amber-900 dark:text-amber-200 font-medium leading-snug ${
-                    isXLarge ? 'text-lg' : 'text-base'
-                  }`}
-                >
-                  {voiceStatusText}
+                  <button
+                    type="button"
+                    onClick={() => adjustMinutes(1)}
+                    disabled={targetMinutes >= 180}
+                    aria-label="增加 1 分鐘"
+                    className={`min-h-[48px] px-3.5 sm:px-5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border-2 border-zinc-300 dark:border-zinc-700 hover:border-amber-500/60 font-extrabold text-content transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
+                      isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
+                    }`}
+                  >
+                    加 1 分
+                  </button>
                 </div>
-              )}
 
-              {voiceListenStatusText && (
-                <div
-                  className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-900 dark:text-emerald-200 font-medium leading-snug ${
-                    isXLarge ? 'text-lg' : 'text-base'
-                  }`}
-                >
-                  <span>{voiceListenStatusText}</span>
-                  {voiceSupported && (
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                  {[5, 10, 15, 30].map((mins) => (
                     <button
+                      key={mins}
                       type="button"
-                      onClick={handleToggleVoiceWhileRunning}
-                      className="min-h-[40px] px-3 py-1 rounded-xl bg-background/85 border border-emerald-500/45 text-sm font-bold shrink-0 hover:bg-emerald-500/20 transition-colors"
+                      onClick={() => savePreferredMinutes(mins)}
+                      className={`min-h-[44px] py-1.5 rounded-xl border-2 font-bold transition-all whitespace-nowrap ${
+                        isXLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
+                      } ${
+                        targetMinutes === mins
+                          ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                          : 'bg-background/60 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/50'
+                      }`}
                     >
-                      {enableVoiceDismiss ? '暫停語音' : '開啟語音'}
+                      {mins} 分鐘
                     </button>
-                  )}
+                  ))}
                 </div>
-              )}
-
-              {gpsStatusText && (
-                <div
-                  className={`px-4 py-2.5 rounded-2xl bg-background/80 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium leading-snug ${
-                    isXLarge ? 'text-lg' : 'text-base'
-                  }`}
-                >
-                  {enableMovementGuard
-                    ? gpsStatusText
-                    : `📍 離家偵測已關閉（可至設定開啟 ≥ ${movementDistanceMeters} 公尺防護）`}
-                </div>
-              )}
+              </section>
             </div>
 
-            {/* Huge Stop Action + Clear Secondary Actions */}
-            <div className="space-y-3 pt-1">
+            {/* Step 3: Dominant Start Action & Compact Voice Preview */}
+            <section className="shrink-0 space-y-2">
+              {previewVoiceNotice && (
+                <div
+                  role="status"
+                  className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-center text-sm font-medium leading-snug"
+                >
+                  {previewVoiceNotice}
+                </div>
+              )}
+
               <button
                 type="button"
-                onClick={() => handleConfirmStoveOff('button')}
-                className={`w-full min-h-[76px] py-5 px-5 rounded-3xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-xl shadow-emerald-900/25 transition-colors ${
-                  isXLarge ? 'text-2xl sm:text-3xl' : 'text-2xl'
+                onClick={handleStartGuard}
+                className={`w-full min-h-[62px] sm:min-h-[72px] py-3.5 px-4 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-500 hover:to-red-500 text-white font-extrabold shadow-xl shadow-amber-900/30 transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 ${
+                  isXLarge ? 'text-xl sm:text-2xl' : 'text-xl sm:text-2xl'
                 }`}
               >
-                ✅ 我關火了（停止提醒）
+                <span aria-hidden="true">🔥</span>
+                <span>開始看火提醒（{targetMinutes} 分鐘）</span>
               </button>
 
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleExtendMinutes(5)}
-                  className={`min-h-[58px] py-3.5 px-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border-2 border-amber-500/45 text-amber-900 dark:text-amber-200 font-bold transition-colors ${
-                    isXLarge ? 'text-xl' : 'text-lg'
+              <button
+                type="button"
+                onClick={handlePreviewVoice}
+                disabled={isTestingVoice}
+                className={`w-full min-h-[46px] py-2 px-3 rounded-xl sm:rounded-2xl bg-surface/95 hover:bg-amber-500/10 border border-zinc-300 dark:border-zinc-700 text-content font-bold transition-colors flex items-center justify-center gap-2 disabled:opacity-60 shadow-sm ${
+                  isXLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
+                }`}
+              >
+                <span>{isTestingVoice ? '⏳ 正在載入聲音...' : '🔊 先聽看看提醒聲音'}</span>
+                <span className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400">
+                  （{voiceSummary}）
+                </span>
+              </button>
+
+              <p className="text-center text-xs sm:text-sm text-amber-900 dark:text-amber-200/85 leading-snug px-1">
+                💡 開始後請<strong>勿按電源鍵鎖屏</strong>（螢幕會自動暗屏省電）
+              </p>
+            </section>
+          </div>
+        ) : (
+          /* Single-Screen Elder-Friendly Running Guard Screen */
+          <div className="flex-1 min-h-0 flex items-center justify-center">
+            <div className="w-full bg-surface/95 border-2 border-amber-500/60 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-3.5 sm:space-y-4 animate-fade-in-up">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-500/15 border border-red-500/45 text-red-700 dark:text-red-300 font-bold ${
+                    isXLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                   }`}
                 >
-                  ⏱️ ＋5 分鐘
-                </button>
-                <button
-                  type="button"
-                  onClick={triggerManualDim}
-                  className={`min-h-[58px] py-3.5 px-3 rounded-2xl bg-background/90 dark:bg-zinc-800 border-2 border-zinc-300 dark:border-zinc-700 font-bold text-content hover:border-amber-500/60 transition-colors ${
-                    isXLarge ? 'text-xl' : 'text-lg'
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" aria-hidden="true" />
+                  {activeTask.icon} {activeTask.label}・看火中
+                </span>
+                <span
+                  className={`font-mono font-bold text-zinc-600 dark:text-zinc-300 ${
+                    isXLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
                   }`}
                 >
-                  🌙 螢幕變暗
+                  已開火 {formatCountdown(elapsedSeconds)}
+                </span>
+              </div>
+
+              <div className="text-center space-y-2">
+                <CookingFlameAnimation size={isXLarge ? 'lg' : 'md'} />
+                <p className={`text-zinc-600 dark:text-zinc-300 font-semibold ${isXLarge ? 'text-lg' : 'text-base'}`}>
+                  距離提醒還有
+                </p>
+                <div
+                  className={`font-mono font-extrabold text-amber-600 dark:text-amber-400 tabular-nums tracking-wider ${
+                    isXLarge ? 'text-6xl sm:text-7xl' : 'text-5xl sm:text-7xl'
+                  }`}
+                >
+                  {formatCountdown(remainingSeconds)}
+                </div>
+                <div className="w-full h-3 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-amber-500 to-red-500 transition-all duration-1000"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Compact Status Indicators */}
+              <div className="space-y-1.5">
+                {voiceStatusText && (
+                  <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/35 text-amber-900 dark:text-amber-200 text-sm sm:text-base font-medium leading-snug">
+                    {voiceStatusText}
+                  </div>
+                )}
+
+                {voiceListenStatusText && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-emerald-900 dark:text-emerald-200 text-sm sm:text-base font-medium leading-snug">
+                    <span className="min-w-0">{voiceListenStatusText}</span>
+                    {voiceSupported && (
+                      <button
+                        type="button"
+                        onClick={handleToggleVoiceWhileRunning}
+                        className="min-h-[38px] px-3 py-1 rounded-lg bg-background/85 border border-emerald-500/45 text-xs sm:text-sm font-bold shrink-0 hover:bg-emerald-500/20 transition-colors"
+                      >
+                        {enableVoiceDismiss ? '暫停語音' : '開啟語音'}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {gpsStatusText && (
+                  <div className="px-3 py-2 rounded-xl bg-background/80 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-sm sm:text-base font-medium leading-snug">
+                    {enableMovementGuard
+                      ? gpsStatusText
+                      : `📍 離家偵測已關閉（可至設定開啟 ≥ ${movementDistanceMeters} 公尺防護）`}
+                  </div>
+                )}
+              </div>
+
+              {/* Stop & Secondary Buttons */}
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleConfirmStoveOff('button')}
+                  className={`w-full min-h-[64px] sm:min-h-[72px] py-3.5 px-4 rounded-2xl sm:rounded-3xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-xl shadow-emerald-900/25 transition-colors ${
+                    isXLarge ? 'text-2xl' : 'text-xl sm:text-2xl'
+                  }`}
+                >
+                  ✅ 我關火了（停止提醒）
                 </button>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleExtendMinutes(5)}
+                    className={`min-h-[50px] py-2.5 px-3 rounded-xl sm:rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border-2 border-amber-500/45 text-amber-900 dark:text-amber-200 font-bold transition-colors ${
+                      isXLarge ? 'text-lg' : 'text-base sm:text-lg'
+                    }`}
+                  >
+                    ⏱️ ＋5 分鐘
+                  </button>
+                  <button
+                    type="button"
+                    onClick={triggerManualDim}
+                    className={`min-h-[50px] py-2.5 px-3 rounded-xl sm:rounded-2xl bg-background/90 dark:bg-zinc-800 border-2 border-zinc-300 dark:border-zinc-700 font-bold text-content hover:border-amber-500/60 transition-colors ${
+                      isXLarge ? 'text-lg' : 'text-base sm:text-lg'
+                    }`}
+                  >
+                    🌙 螢幕變暗
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

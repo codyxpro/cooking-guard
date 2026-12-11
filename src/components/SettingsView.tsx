@@ -82,24 +82,24 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto custom-scrollbar animate-fade-in">
-      {/* Sticky Settings Header */}
-      <header className="shrink-0 flex items-center justify-between gap-3 pb-3 mb-4 border-b border-zinc-200 dark:border-zinc-800">
+    <div className="flex flex-col h-full min-h-0 w-full max-w-3xl mx-auto px-3.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-fade-in">
+      {/* Always-Visible Pinned Settings Header */}
+      <header className="shrink-0 flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-zinc-200 dark:border-zinc-800">
         <button
           type="button"
           onClick={onBack}
-          className="min-h-[48px] px-4 py-2 rounded-2xl bg-surface hover:bg-amber-500/15 border border-zinc-300 dark:border-zinc-700 text-base font-bold text-content transition-colors flex items-center gap-2 shadow-sm"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-surface hover:bg-amber-500/15 border border-zinc-300 dark:border-zinc-700 text-sm sm:text-base font-bold text-content transition-colors flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
         >
           <span aria-hidden="true">←</span>
           <span>返回使用畫面</span>
         </button>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-content flex items-center gap-2 text-balance">
+        <h1 className="text-lg sm:text-2xl font-extrabold text-content flex items-center gap-1.5 truncate">
           <span aria-hidden="true">⚙️</span>
-          <span>家屬與系統設定</span>
+          <span className="truncate">家屬與系統設定</span>
         </h1>
       </header>
 
-      <div className="space-y-5 pb-6">
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar space-y-5 pb-6">
         {/* Section 1: Voice & Gemini API */}
         <section className="bg-surface/95 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-md space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
