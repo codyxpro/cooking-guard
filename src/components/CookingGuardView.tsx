@@ -28,6 +28,7 @@ const CookingGuardView: React.FC = () => {
     voiceSupported,
     enableVoiceDismiss,
     selectedVoiceName,
+    customVoices,
     isRunning,
     remainingSeconds,
     elapsedSeconds,
@@ -52,10 +53,13 @@ const CookingGuardView: React.FC = () => {
 
   const isXLarge = settings.elderTextSize === 'xlarge';
   const hasApiKey = parseApiKeys(effectiveApiKey).length > 0;
+  const hasCustomVoice = Object.keys(customVoices).length > 0;
   const activeVoiceOption = findVoiceOption(selectedVoiceName);
-  const voiceSummary = hasApiKey
-    ? activeVoiceOption?.label || selectedVoiceName
-    : t.home.voiceSystemTag;
+  const voiceSummary = hasCustomVoice
+    ? t.home.voiceCustomTag
+    : hasApiKey
+      ? activeVoiceOption?.label || selectedVoiceName
+      : t.home.voiceSystemTag;
 
   const totalPlannedSeconds = Math.max(60, targetMinutes * 60);
   const progressPercent = isRunning
