@@ -22,7 +22,7 @@ const DISTANCE_TIERS: MovementSensitivityMeters[] = [50, 80, 150];
 const VOLUME_PRESETS = [25, 50, 80, 100] as const;
 
 const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
-  const { settings, effectiveApiKey, t, displayAppName, updateSettings } = useSettings();
+  const { settings, effectiveApiKey, t, updateSettings } = useSettings();
   const {
     taskPresets,
     updateTaskPreset,
@@ -611,21 +611,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
             <span aria-hidden="true">🎨</span>
             <span>{t.settings.appearanceSectionTitle}</span>
           </h2>
-
-          <div className="space-y-1.5">
-            <label htmlFor="settings-app-name" className="text-sm font-bold text-content block">
-              {t.settings.appNameLabel}
-            </label>
-            <input
-              id="settings-app-name"
-              type="text"
-              maxLength={28}
-              value={settings.appName}
-              onChange={(e) => updateSettings({ appName: e.target.value })}
-              placeholder={displayAppName}
-              className="w-full min-h-[46px] bg-background dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-base text-content focus:outline-none focus:border-amber-500"
-            />
-          </div>
 
           <div className="space-y-1.5">
             <span className="text-sm font-bold text-content block">{t.settings.themeLabel}</span>

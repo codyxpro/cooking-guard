@@ -12,7 +12,6 @@ export type ThemeMode = 'dark' | 'light';
 export type ElderTextSize = 'large' | 'xlarge';
 
 export interface CookingGuardSettings {
-  appName: string;
   theme: ThemeMode;
   elderTextSize: ElderTextSize;
   language: AppLanguage;
@@ -24,14 +23,7 @@ export interface CookingGuardSettings {
 
 const SETTINGS_STORAGE_KEY = 'cooking_guard_settings_v1';
 
-const BUILT_IN_APP_NAMES = new Set([
-  ...Object.values(TRANSLATIONS).map((bundle) => bundle.defaultAppName),
-  '煮食看火守護',
-  '看火守護',
-]);
-
 const DEFAULT_SETTINGS: CookingGuardSettings = {
-  appName: '',
   theme: 'dark',
   elderTextSize: 'large',
   language: 'zh-TW',
@@ -58,8 +50,6 @@ const loadSettings = (): CookingGuardSettings => {
       typeof parsed.language === 'string' && VALID_LANGUAGES.has(parsed.language as AppLanguage)
         ? (parsed.language as AppLanguage)
         : detectedLang;
-    const rawAppName = typeof parsed.appName === 'string' ? parsed.appName.trim() : '';
-    const appName = rawAppName && !BUILT_IN_APP_NAMES.has(rawAppName) ? rawAppName : '';
     const theme: ThemeMode = parsed.theme === 'light' ? 'light' : 'dark';
     const elderTextSize: ElderTextSize = parsed.elderTextSize === 'xlarge' ? 'xlarge' : 'large';
     const geminiApiKey = typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : '';
@@ -75,7 +65,7 @@ const loadSettings = (): CookingGuardSettings => {
       typeof parsed.alertVolume === 'number' && Number.isFinite(parsed.alertVolume)
         ? Math.max(10, Math.min(100, Math.round(parsed.alertVolume)))
         : DEFAULT_SETTINGS.alertVolume;
-    return { appName, theme, elderTextSize, language, geminiApiKey, geminiLiveModel, autoDimDelay, alertVolume };
+    return { theme, elderTextSize, language, geminiApiKey, geminiLiveModel, autoDimDelay, alertVolume };
   } catch {
     return { ...DEFAULT_SETTINGS, language: detectedLang };
   }
@@ -113,11 +103,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const t = TRANSLATIONS[settings.language] || TRANSLATIONS['zh-TW'];
-  const trimmedAppName = settings.appName.trim();
-  const displayAppName =
-    trimmedAppName && !BUILT_IN_APP_NAMES.has(trimmedAppName)
-      ? trimmedAppName
-      : t.defaultAppName;
+  const displayAppName = t.defaultAppName;
 
   useEffect(() => {
     const html = document.documentElement;

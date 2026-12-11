@@ -174,7 +174,6 @@ export interface TranslationBundle {
     autoDimOff: string;
     autoDimSec: (sec: number) => string;
     appearanceSectionTitle: string;
-    appNameLabel: string;
     themeLabel: string;
     themeDark: string;
     themeLight: string;
@@ -490,7 +489,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       autoDimOff: '關閉',
       autoDimSec: (sec) => `${sec} 秒`,
       appearanceSectionTitle: '畫面外觀與長輩字體設定',
-      appNameLabel: '應用程式顯示名稱',
       themeLabel: '畫面外觀主題',
       themeDark: '🌙 深色護眼模式',
       themeLight: '☀️ 亮色清晰模式',
@@ -814,7 +812,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       autoDimOff: 'Off',
       autoDimSec: (sec) => `${sec}s`,
       appearanceSectionTitle: 'Appearance & Elder Typography',
-      appNameLabel: 'App Display Title',
       themeLabel: 'Theme',
       themeDark: '🌙 Dark Mode',
       themeLight: '☀️ Light Mode',
@@ -1139,7 +1136,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       autoDimOff: 'オフ',
       autoDimSec: (sec) => `${sec}秒`,
       appearanceSectionTitle: '外観・文字サイズ設定',
-      appNameLabel: 'アプリ表示タイトル',
       themeLabel: '画面テーマ',
       themeDark: '🌙 ダークモード',
       themeLight: '☀️ ライトモード',
@@ -1463,7 +1459,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       autoDimOff: 'Mati',
       autoDimSec: (sec) => `${sec} dtk`,
       appearanceSectionTitle: 'Tampilan & Ukuran Huruf Lansia',
-      appNameLabel: 'Nama Aplikasi',
       themeLabel: 'Tema Layar',
       themeDark: '🌙 Mode Gelap',
       themeLight: '☀️ Mode Terang',
@@ -1788,7 +1783,6 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       autoDimOff: 'Tắt',
       autoDimSec: (sec) => `${sec} giây`,
       appearanceSectionTitle: 'Giao diện & Cỡ chữ cho người lớn tuổi',
-      appNameLabel: 'Tên hiển thị ứng dụng',
       themeLabel: 'Chủ đề màu sắc',
       themeDark: '🌙 Chế độ tối',
       themeLight: '☀️ Chế độ sáng',
