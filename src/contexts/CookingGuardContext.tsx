@@ -581,12 +581,16 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const callerNameRef = useRef(callerName);
   const languageRef = useRef<AppLanguage>(settings.language);
   const tRef = useRef(t);
+  const volumeRatioRef = useRef<number>(
+    Math.max(0.1, Math.min(1, (settings.alertVolume ?? 100) / 100))
+  );
   isRunningRef.current = isRunning;
   alarmReasonRef.current = alarmReason;
   selectedVoiceNameRef.current = selectedVoiceName;
   callerNameRef.current = callerName;
   languageRef.current = settings.language;
   tRef.current = t;
+  volumeRatioRef.current = Math.max(0.1, Math.min(1, (settings.alertVolume ?? 100) / 100));
 
   useEffect(() => {
     setPreviewVoiceNotice('');
@@ -927,7 +931,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       utter.lang = getLanguageMeta(activeLang).speechRecognitionLang;
       utter.rate = 0.94;
       utter.pitch = 1.02;
-      utter.volume = 1;
+      utter.volume = volumeRatioRef.current;
       if (matchedVoice) utter.voice = matchedVoice;
       if (onDone) {
         utter.onend = finishOnce;
@@ -960,7 +964,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             const source = ctx.createBufferSource();
             const gain = ctx.createGain();
             source.buffer = cachedBuffer;
-            gain.gain.value = 1.25;
+            gain.gain.value = 1.25 * volumeRatioRef.current;
             source.connect(gain);
             gain.connect(ctx.destination);
 
@@ -1288,7 +1292,11 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       if (!res.hasApiKey) {
         const hasVoice = hasSystemVoiceForLang(languageRef.current);
-        const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
+        const chimeDelayMs = playThsrDepartureChime(previewCtx, {
+          gentle: true,
+          repeats: 3,
+          volume: volumeRatioRef.current,
+        });
         if (hasVoice) {
           window.setTimeout(() => {
             speakSystemFallback(previewText, true);
@@ -1310,7 +1318,11 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (!pcm) {
         const hasVoice = hasSystemVoiceForLang(languageRef.current);
         const errHint = res.lastError ? ` (${res.lastError.slice(0, 48)})` : '';
-        const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
+        const chimeDelayMs = playThsrDepartureChime(previewCtx, {
+          gentle: true,
+          repeats: 3,
+          volume: volumeRatioRef.current,
+        });
         if (hasVoice) {
           window.setTimeout(() => {
             speakSystemFallback(previewText, true);
@@ -1329,11 +1341,15 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
 
       const buf = await decodeAudioData(pcm, previewCtx, 24000, 1);
-      const chimeDelayMs = playThsrDepartureChime(previewCtx, { gentle: true, repeats: 3 });
+      const chimeDelayMs = playThsrDepartureChime(previewCtx, {
+        gentle: true,
+        repeats: 3,
+        volume: volumeRatioRef.current,
+      });
       const source = previewCtx.createBufferSource();
       const gain = previewCtx.createGain();
       source.buffer = buf;
-      gain.gain.value = 1.25;
+      gain.gain.value = 1.25 * volumeRatioRef.current;
       source.connect(gain);
       gain.connect(previewCtx.destination);
       source.onended = () => {
@@ -1365,7 +1381,11 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
         void ctx.resume();
       }
 
-      const chimeMs = playThsrDepartureChime(ctx, { gentle, repeats: 3 });
+      const chimeMs = playThsrDepartureChime(ctx, {
+        gentle,
+        repeats: 3,
+        volume: volumeRatioRef.current,
+      });
       suppressVoiceUntilRef.current = Math.max(suppressVoiceUntilRef.current, Date.now() + 300);
 
       if (!gentle && typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -1733,7 +1753,7 @@ export const CookingGuardProvider: React.FC<{ children: React.ReactNode }> = ({ 
             const src = activeCtx.createBufferSource();
             const gain = activeCtx.createGain();
             src.buffer = dismissBuffer;
-            gain.gain.value = 1.25;
+            gain.gain.value = 1.25 * volumeRatioRef.current;
             src.connect(gain);
             gain.connect(activeCtx.destination);
             audioCtxRef.current = null;

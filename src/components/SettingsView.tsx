@@ -18,6 +18,7 @@ interface SettingsViewProps {
 }
 
 const DISTANCE_TIERS: MovementSensitivityMeters[] = [50, 80, 150];
+const VOLUME_PRESETS = [25, 50, 80, 100] as const;
 
 const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
   const { settings, effectiveApiKey, t, displayAppName, updateSettings } = useSettings();
@@ -328,6 +329,53 @@ const SettingsView: React.FC<SettingsViewProps> = ({ onBack }) => {
               >
                 {t.settings.noCallerBtn}
               </button>
+            </div>
+
+            {/* Alert Volume Control */}
+            <div className="p-3.5 rounded-2xl bg-background/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="alert-volume-range" className="text-sm font-bold text-content">
+                  {t.settings.volumeTitle}
+                </label>
+                <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-sm font-mono font-extrabold tabular-nums">
+                  {settings.alertVolume}%
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-snug">
+                {t.settings.volumeDesc}
+              </p>
+              <input
+                id="alert-volume-range"
+                type="range"
+                min={10}
+                max={100}
+                step={5}
+                value={settings.alertVolume}
+                onChange={(e) => updateSettings({ alertVolume: Number(e.target.value) })}
+                aria-label={t.settings.volumeSliderAria}
+                style={{ '--range-progress': `${settings.alertVolume}%` } as React.CSSProperties}
+                className="volume-range w-full h-8 cursor-pointer accent-amber-500"
+              />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {VOLUME_PRESETS.map((pct) => {
+                  const active = settings.alertVolume === pct;
+                  return (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => updateSettings({ alertVolume: pct })}
+                      aria-pressed={active}
+                      className={`min-h-[42px] px-2.5 py-1.5 rounded-xl border text-xs sm:text-sm font-bold transition-all ${
+                        active
+                          ? 'bg-amber-500/20 border-amber-500 text-content shadow-sm'
+                          : 'bg-background border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40'
+                      }`}
+                    >
+                      {t.settings.volumePresets[pct]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <button

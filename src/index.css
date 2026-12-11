@@ -4,6 +4,7 @@
 
 :root {
   color-scheme: dark;
+  accent-color: rgb(var(--color-primary));
   --color-background: 11 22 34;
   --color-surface: 19 34 56;
   --color-primary: 245 158 11;
@@ -150,4 +151,49 @@ dialog::backdrop {
 
 .animate-flame-spark-2 {
   animation: flameSpark 2.1s ease-out 0.65s infinite;
+}
+
+@supports not (accent-color: auto) {
+  input[type='range'].volume-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  input[type='range'].volume-range::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      rgb(var(--color-primary)) var(--range-progress, 100%),
+      rgb(var(--color-border)) var(--range-progress, 100%)
+    );
+  }
+  input[type='range'].volume-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -6px;
+    border-radius: 9999px;
+    background: rgb(var(--color-primary));
+    cursor: pointer;
+  }
+  input[type='range'].volume-range::-moz-range-track {
+    height: 8px;
+    border-radius: 9999px;
+    background: rgb(var(--color-border));
+  }
+  input[type='range'].volume-range::-moz-range-progress {
+    height: 8px;
+    border-radius: 9999px;
+    background: rgb(var(--color-primary));
+  }
+  input[type='range'].volume-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 9999px;
+    background: rgb(var(--color-primary));
+    cursor: pointer;
+  }
 }

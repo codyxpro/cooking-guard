@@ -19,6 +19,7 @@ export interface CookingGuardSettings {
   geminiApiKey: string;
   geminiLiveModel: string;
   autoDimDelay: number;
+  alertVolume: number;
 }
 
 const SETTINGS_STORAGE_KEY = 'cooking_guard_settings_v1';
@@ -35,6 +36,7 @@ const DEFAULT_SETTINGS: CookingGuardSettings = {
   geminiApiKey: '',
   geminiLiveModel: 'gemini-3.8-live',
   autoDimDelay: 10,
+  alertVolume: 100,
 };
 
 const VALID_LIVE_MODELS = new Set([
@@ -67,7 +69,11 @@ const loadSettings = (): CookingGuardSettings => {
       typeof parsed.autoDimDelay === 'number' && parsed.autoDimDelay >= 0
         ? parsed.autoDimDelay
         : DEFAULT_SETTINGS.autoDimDelay;
-    return { appName, theme, elderTextSize, language, geminiApiKey, geminiLiveModel, autoDimDelay };
+    const alertVolume =
+      typeof parsed.alertVolume === 'number' && Number.isFinite(parsed.alertVolume)
+        ? Math.max(10, Math.min(100, Math.round(parsed.alertVolume)))
+        : DEFAULT_SETTINGS.alertVolume;
+    return { appName, theme, elderTextSize, language, geminiApiKey, geminiLiveModel, autoDimDelay, alertVolume };
   } catch {
     return { ...DEFAULT_SETTINGS, language: detectedLang };
   }
@@ -92,6 +98,9 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         ...prev,
         ...patch,
       };
+      if (typeof patch.alertVolume === 'number' && Number.isFinite(patch.alertVolume)) {
+        next.alertVolume = Math.max(10, Math.min(100, Math.round(patch.alertVolume)));
+      }
       try {
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
       } catch {
