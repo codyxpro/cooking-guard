@@ -13,7 +13,7 @@
   - 於 `⚙️ 設定` 加入音量滑桿與四顆快速鍵（`25% 輕柔`、`50% 適中`、`80% 宏亮`、`100% 最大`），最低保留 10% 確保安全聽見。
   - 同步控制三連提示音、Gemini AI 真人語音與瀏覽器系統 TTS 音量，並可直接於下方點擊試聽驗證。
 - **📖 首頁 `V 1.0` 版本列 ＆ 5 國語系圖文操作說明**
-  - 首頁下方新增 `V 1.0` 版本標章與 **「📖 圖文操作說明」** 按鈕，點擊開啟原生無障礙 `<dialog>` 圖解彈窗，內含 6 張客製 SVG 圖解卡片（三步驟開始、瓦斯爐暗屏防鎖、語音關火、GPS 警報、5 國設定與本機隱私、手機加到主畫面）。
+  - 首頁下方新增 `V 1.0` 版本標章與 **「📖 圖文操作說明」** 按鈕，點擊開啟原生無障礙 `<dialog>` 圖解彈窗，內含 8 張客製 SVG 圖解卡片（三步驟開始、瓦斯爐暗屏防鎖、語音關火、GPS 警報、家屬自錄台語／上傳音檔、音量控制、5 國設定與本機隱私、手機加到主畫面）。
 - **🖼️ 首頁版面視覺平衡 ＆ 友善命名調整**
   - 統一首頁步驟一、步驟二、步驟三卡片樣式與均勻間距，放大各操作按鈕並確保手機／桌面一頁免滑動顯示。
   - 主按鈕文案更新為 **「開始煮食提醒」**，步驟二標題調整為 **「調整煮食的時間」**。
@@ -37,7 +37,7 @@
 - **🔊 Reminder Volume Control (`10% – 100%`)**
   - Added volume slider + quick presets (`25% / 50% / 80% / 100%`) in `⚙️ Settings` controlling chimes, Gemini AI speech, and browser TTS uniformly (10% minimum floor for safety).
 - **📖 Home `V 1.0` Badge & Illustrated 5-Language User Guide**
-  - Added `V 1.0` footer badge and **User Guide** modal (`<dialog>`) with 6 custom SVG-illustrated step cards covering daily use, dim screen care, voice dismiss, GPS alert, local privacy, and iOS/Android Add-to-Home-Screen steps.
+  - Added `V 1.0` footer badge and **User Guide** modal (`<dialog>`) with 8 custom SVG-illustrated step cards covering daily use, dim screen care, voice dismiss, GPS alert, custom voice recording/upload, volume control, local privacy, and iOS/Android Add-to-Home-Screen steps.
 - **🖼️ Home Visual Balance & Button Sizing**
   - Unified all 3 home step cards with enlarged elder-friendly touch targets and zero vertical scroll across mobile and desktop viewports; renamed CTA to **開始煮食提醒**.
 - **🌐 5-Language Synchronization & Vietnamese TTS Spelling Fix**

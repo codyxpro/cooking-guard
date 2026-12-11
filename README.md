@@ -32,7 +32,7 @@
   - 切換語系時，介面文案、未自訂改名的預設料理卡片、系統／AI 語音播報台詞、以及語音聲控解除關鍵字皆同步切換，無論國際分享或家中外籍看護協助照護都順手好用。
 - **👵 長輩友善單頁使用介面 × 家屬獨立設定頁 × 圖文操作說明**：
   - **使用介面**：手機單頁免滑動設計，大字體、高對比、免叫出小鍵盤的三步驟流程（選料理 → `減 1 分`／`加 1 分` 調整時間 → 按下含動態瓦斯爐的大按鈕「開始煮食提醒」）。
-  - **版本列與圖文說明**：首頁下方顯示 `V 1.0` 與 `📖 圖文操作說明` 按鈕，提供 6 張 SVG 圖解步驟指引與手機加到主畫面教學。
+  - **版本列與圖文說明**：首頁下方顯示 `V 1.0` 與 `📖 圖文操作說明` 按鈕，提供 8 張 SVG 圖解步驟指引（含自錄語音／上傳音檔、音量調整與手機加到主畫面教學）。
   - **家屬設定介面**：點擊頂部固定顯示的 `⚙️ 設定` 進入獨立設定頁，避免長輩日常操作誤觸進階開關；支援「標準大字」與「特大護眼字體」切換。
 - **🎙️ 家屬自錄提醒語音 / 上傳音檔（支援台語・純本機免 Key）＆ 音量控制**：
   - 可於 `⚙️ 設定` 直接用手機／電腦錄製家屬叮嚀（如台語、客語），或上傳 `MP3 / M4A / WAV` 等音檔至本機 `IndexedDB`（四大情境各自獨立，設定後**最優先播放**）。
@@ -66,7 +66,7 @@
 ### 二、家屬／進階設定（點擊右上角 `⚙️ 設定`）
 - **🌐 介面與語音語言**：於繁體中文、English、日本語、Bahasa Indonesia、Tiếng Việt 之間一鍵切換。
 - **🗣️ 提醒人聲與 AI 語音**：貼上免費或付費 Gemini API Key（僅存於本機瀏覽器）、挑選 30 款 AI 人聲、設定提醒稱呼，支援 **🎙️ 家屬自錄／上傳音檔（台語適用）**、**🔊 提醒音量控制（`10%～100%`）**、連線測試與試聽。
-- **📖 圖文操作說明**：首頁下方提供 `📖 圖文操作說明`（含 `V 1.0` 版本標示），含 6 張圖解卡片與 iPhone／Android 加到手機主畫面步驟。
+- **📖 圖文操作說明**：首頁下方提供 `📖 圖文操作說明`（含 `V 1.0` 版本標示），含 8 張圖解卡片（涵蓋三步驟開始、暗屏保護、語音關火、GPS 警報、自錄／上傳語音、音量調整、5 國設定與加到主畫面步驟）。
 - **🍲 料理情境自訂**：修改 4 張料理卡片的名稱與預設分鐘數（或一鍵重設為預設值）。
 - **🛡️ 安全防護規則**：設定離家移動門檻（`50m / 80m / 150m`）、中途關切間隔、語音聲控解除開關，以及自動省電暗屏秒數。
 - **🎨 外觀與字體**：自訂 App 標題、切換深色護眼／亮色清晰模式，以及標準大字／特大護眼字體。
@@ -93,7 +93,7 @@ npm run preview # 預覽建置成果
 ### V 1.0（2026-12-11）重點更新
 - 新增 **🎙️ 家屬自錄提醒語音 / 上傳音檔**（支援錄製台語／客語或上傳 `MP3 / M4A / WAV` 至本機 `IndexedDB`，四大情境最優先播放）。
 - 新增 **🔊 提醒音量控制**（`10%～100%` 滑桿與 `25% / 50% / 80% / 100%` 快速鍵，同步控制提示音、AI 語音與系統語音）。
-- 首頁下方新增 **`V 1.0`** 版本標示與 **📖 圖文操作說明**（5 國語系 6 張 SVG 圖解彈窗）。
+- 首頁下方新增 **`V 1.0`** 版本標示與 **📖 圖文操作說明**（5 國語系 8 張 SVG 圖解彈窗，含自錄／上傳語音與音量控制教學）。
 - 平衡首頁三段式卡片佈局、放大按鈕，並將主按鈕文字調整為 **「開始煮食提醒」**。
 - 完成 **5 國語言全同步**（繁中／英／日／印尼／越南語）與越南語系統 TTS 防逐字拼讀修正。
 
@@ -149,7 +149,7 @@ A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed 
   - Synchronizes UI labels, unmodified default dish presets, AI/system voice scripts, and hands-free voice-dismiss keywords—ideal for both international sharing and multilingual family caregivers.
 - **👵 Elder-Friendly Single-Screen UI × Family Settings × Illustrated Guide**:
   - **User View**: Fits cleanly on one mobile screen without scrolling—large typography, high contrast, and a 3-step tap flow (`Choose Dish` → `Adjust Time` → `Start Guard`).
-  - **Footer `V 1.0` & Illustrated Guide**: Includes a bottom `V 1.0` badge and **User Guide** dialog with 6 SVG-illustrated step cards and Add-to-Home-Screen walkthroughs.
+  - **Footer `V 1.0` & Illustrated Guide**: Includes a bottom `V 1.0` badge and **User Guide** dialog with 8 SVG-illustrated step cards (covering custom recording/upload, volume control, and Add-to-Home-Screen walkthroughs).
   - **Family Settings View (`⚙️ Settings`)**: Dedicated settings page accessed from the always-visible pinned header so seniors won't accidentally change advanced options; supports `Large` and `Extra-Large` text sizes.
 - **🎙️ Family Voice Recording / Audio Upload & Volume Control (`10% – 100%`)**:
   - Record dialect/family reminders directly or upload `MP3 / M4A / WAV` files to local `IndexedDB` (zero API key required; custom clips take priority over AI/system speech).
@@ -195,7 +195,7 @@ npm run preview # Preview production build
 See **[CHANGELOG.md](./CHANGELOG.md)** for full details.
 - Added **🎙️ Family Voice Recording & Audio Upload** (4 local IndexedDB slots prioritizing dialect/custom speech).
 - Added **🔊 Reminder Volume Control** (`10% – 100%` across chimes, Gemini AI voice, and system TTS).
-- Added **`V 1.0`** footer badge & 5-language **📖 Illustrated User Guide** (`<dialog>` with 6 SVG cards).
+- Added **`V 1.0`** footer badge & 5-language **📖 Illustrated User Guide** (`<dialog>` with 8 SVG cards including custom voice & volume control).
 - Balanced 3-card home layout with enlarged buttons and updated CTA label; added 5-language i18n and Vietnamese TTS fallback protection.
 
 ---
