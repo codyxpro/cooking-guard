@@ -373,6 +373,26 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
         },
         {
           badge: '圖解 5',
+          title: '🎙️ 家屬自錄台語／家人語音 ＆ 上傳音檔',
+          summary: '打開「⚙️ 設定」即可幫長輩準備最親切的台語或家人提醒（免 Key 純本機）：',
+          bullets: [
+            '提供「時間到、離家忘火、中途關切、關火道別」4 段獨立情境，附台語詞建議。',
+            '點擊「🎙️ 錄音」可直接用手機／電腦錄製（最長 30 秒），或點「📁 上傳音檔」匯入 MP3／M4A／WAV（上限 10 MB）。',
+            '音檔僅存於本機 IndexedDB 且最優先播放；未設定的情境會自動沿用 AI 或系統語音。',
+          ],
+        },
+        {
+          badge: '圖解 6',
+          title: '🔊 提醒音量控制 ＆ 即時試聽',
+          summary: '可依家中環境噪音量或長輩聽力習慣調整提醒大小聲：',
+          bullets: [
+            '在「⚙️ 設定」拖曳音量滑桿或點選「25% 輕柔 / 50% 適中 / 80% 宏亮 / 100% 最大」。',
+            '最低保留 10% 音量防止誤關成靜音，並同步控制提示音、AI 語音、系統語音與自錄音檔。',
+            '調整後可立刻按下方「🔊 試聽目前提醒聲音」確認實際音量。',
+          ],
+        },
+        {
+          badge: '圖解 7',
           title: '⚙️ 家屬設定：5 國語言 ＆ 本機免費 AI 語音',
           summary: '點擊右上角「⚙️ 設定」由家人一次設定完成，長輩日常免煩惱：',
           bullets: [
@@ -382,7 +402,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           ],
         },
         {
-          badge: '圖解 6',
+          badge: '圖解 8',
           title: '📱 加入手機主畫面（像 App 一樣一鍵開啟）',
           summary: '免去商店下載或註冊帳號，打開瀏覽器即可固定到桌面：',
           bullets: [
@@ -677,6 +697,26 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
         },
         {
           badge: 'Step Guide 5',
+          title: '🎙️ Family Voice Recording & Audio Upload',
+          summary: 'Prepare warm dialect or family voice clips in "⚙️ Settings" (local-only, no API key needed):',
+          bullets: [
+            'Customize up to 4 alert slots (Timer Up, Left-Home, Midway Check-In, Voice Dismiss Reply).',
+            'Tap "🎙️ Record" for up to 30s in-browser, or tap "📁 Upload Audio" to import MP3 / M4A / WAV files (up to 10 MB).',
+            'Saved in local IndexedDB and played with highest priority; unconfigured slots fall back to AI or system speech.',
+          ],
+        },
+        {
+          badge: 'Step Guide 6',
+          title: '🔊 Reminder Volume Control & Preview',
+          summary: 'Match loudness to kitchen noise or hearing preference:',
+          bullets: [
+            'In "⚙️ Settings", drag the 10%–100% slider or tap quick presets (25% / 50% / 80% / 100%).',
+            'A 10% minimum floor prevents accidental muting and scales chimes, AI voices, system TTS, and custom clips together.',
+            'Tap the Preview button right below to verify loudness immediately.',
+          ],
+        },
+        {
+          badge: 'Step Guide 7',
           title: '⚙️ Family Settings: 5 Languages & Local AI Voices',
           summary: 'Tap "⚙️ Settings" at the top right for family configuration:',
           bullets: [
@@ -686,7 +726,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           ],
         },
         {
-          badge: 'Step Guide 6',
+          badge: 'Step Guide 8',
           title: '📱 Add to Phone Home Screen (No App Store Needed)',
           summary: 'Launch directly in full screen like a native app:',
           bullets: [
@@ -982,6 +1022,26 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
         },
         {
           badge: '図解 5',
+          title: '🎙️ ご家族の録音音声＆音声アップロード',
+          summary: '「⚙️ 設定」から親しみやすいご家族の声や方言を登録できます（端末内保存）：',
+          bullets: [
+            '「タイマー終了・外出検知・途中お声かけ・音声停止応答」の4場面を個別に登録できます。',
+            '「🎙️ 録音」（最大30秒）または「📁 音声を追加」（MP3 / M4A / WAV・最大10MB）に対応。',
+            '登録済みの音声は最優先で再生され、未登録の場面は AI／システム音声が補完します。',
+          ],
+        },
+        {
+          badge: '図解 6',
+          title: '🔊 通知音量の調整＆テスト再生',
+          summary: 'キッチンの環境や聞こえやすさに合わせて音量を調整できます：',
+          bullets: [
+            '「⚙️ 設定」のスライダーまたは「25% / 50% / 80% / 100%」ボタンでかんたん調整。',
+            '誤って無音にしないよう最低 10% を維持し、チャイムと音声・録音クリップに一括反映します。',
+            '設定直下のテスト再生ボタンでその場で音量を確かめられます。',
+          ],
+        },
+        {
+          badge: '図解 7',
           title: '⚙️ ご家族設定：5言語対応・ローカル安全設計',
           summary: '右上の「⚙️ 設定」からご家族がまとめて調整できます：',
           bullets: [
@@ -991,7 +1051,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           ],
         },
         {
-          badge: '図解 6',
+          badge: '図解 8',
           title: '📱 スマホのホーム画面に追加（アプリ不要）',
           summary: 'ブラウザから1タップで開けるように登録できます：',
           bullets: [
@@ -1286,6 +1346,26 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
         },
         {
           badge: 'Panduan 5',
+          title: '🎙️ Rekam Suara Keluarga & Unggah Audio',
+          summary: 'Siapkan rekaman suara keluarga atau bahasa daerah di "⚙️ Pengaturan" (tanpa API Key):',
+          bullets: [
+            'Tersedia 4 slot khusus (Waktu Habis, Keluar Rumah, Cek Tengah Masak, Balasan Matikan Kompor).',
+            'Ketuk "🎙️ Rekam" (maks 30 dtk) atau "📁 Unggah Audio" untuk MP3 / M4A / WAV (maks 10 MB).',
+            'Disimpan lokal di IndexedDB dan diputar paling utama; slot kosong memakai suara AI/sistem.',
+          ],
+        },
+        {
+          badge: 'Panduan 6',
+          title: '🔊 Kontrol Volume Pengingat & Tes Suara',
+          summary: 'Sesuaikan kenyaringan suara dengan suasana dapur:',
+          bullets: [
+            'Di "⚙️ Pengaturan", geser slider 10%–100% atau pilih preset (25% / 50% / 80% / 100%).',
+            'Batas minimal 10% menjaga agar tidak bisu dan mengatur nada bel, AI, suara sistem, dan rekaman sekaligus.',
+            'Tekan tombol tes di bawahnya untuk langsung mendengar volume terbaru.',
+          ],
+        },
+        {
+          badge: 'Panduan 7',
           title: '⚙️ Pengaturan Keluarga: 5 Bahasa & Privasi Lokal',
           summary: 'Ketuk "⚙️ Pengaturan" di kanan atas untuk setelan lengkap:',
           bullets: [
@@ -1295,7 +1375,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           ],
         },
         {
-          badge: 'Panduan 6',
+          badge: 'Panduan 8',
           title: '📱 Tambah ke Layar Utama HP (Tanpa Unduh App)',
           summary: 'Buka satu ketukan seperti aplikasi asli:',
           bullets: [
@@ -1591,6 +1671,26 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
         },
         {
           badge: 'Hình 5',
+          title: '🎙️ Ghi Âm Giọng Người Nhà & Tải File Âm Thanh',
+          summary: 'Chuẩn bị giọng nói thân quen hoặc tiếng địa phương trong "⚙️ Cài đặt" (không cần API Key):',
+          bullets: [
+            'Có 4 mục riêng biệt (Hết giờ, Đi khỏi nhà, Nhắc giữa chừng, Đáp khi tắt bếp).',
+            'Bấm "🎙️ Ghi âm" (tối đa 30 giây) hoặc "📁 Tải file lên" cho MP3 / M4A / WAV (tối đa 10 MB).',
+            'Lưu cục bộ trong IndexedDB và ưu tiên phát trước; mục chưa cài sẽ dùng giọng AI hoặc hệ thống.',
+          ],
+        },
+        {
+          badge: 'Hình 6',
+          title: '🔊 Điều Chỉnh Âm Lượng & Nghe Thử Ngay',
+          summary: 'Tùy chỉnh độ lớn âm báo phù hợp không gian bếp và thính giác:',
+          bullets: [
+            'Trong "⚙️ Cài đặt", kéo thanh trượt 10%–100% hoặc chọn nhanh (25% / 50% / 80% / 100%).',
+            'Giới hạn tối thiểu 10% tránh tắt tiếng nhầm, đồng bộ cho cả chuông, giọng AI, hệ thống và bản ghi.',
+            'Bấm nút nghe thử ngay bên dưới để kiểm tra âm lượng thực tế.',
+          ],
+        },
+        {
+          badge: 'Hình 7',
           title: '⚙️ Cài Đặt Gia Đình: 5 Ngôn Ngữ & Bảo Mật Cục Bộ',
           summary: 'Bấm "⚙️ Cài đặt" ở góc trên bên phải để người thân tùy chỉnh:',
           bullets: [
@@ -1600,7 +1700,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
           ],
         },
         {
-          badge: 'Hình 6',
+          badge: 'Hình 8',
           title: '📱 Thêm Vào Màn Hình Chính Điện Thoại',
           summary: 'Mở nhanh một chạm như ứng dụng mà không cần tải qua App Store:',
           bullets: [

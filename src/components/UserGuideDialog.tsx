@@ -138,6 +138,72 @@ const StepIllustration: React.FC<{ stepIndex: number }> = ({ stepIndex }) => {
       );
 
     case 4:
+      // Family voice recording & audio file upload (Taigi / dialect / local) illustration
+      return (
+        <svg
+          viewBox="0 0 240 148"
+          className="w-full h-36 sm:h-40 rounded-2xl bg-slate-950 border border-emerald-500/35 p-2 shadow-inner"
+          aria-hidden="true"
+        >
+          {/* Left card: Record mic */}
+          <rect x="14" y="14" width="102" height="72" rx="10" fill="#132238" stroke="#ef4444" strokeWidth="1.4" />
+          <circle cx="40" cy="40" r="13" fill="#dc2626" fillOpacity="0.25" stroke="#ef4444" strokeWidth="1.5" />
+          <circle cx="40" cy="40" r="5.5" fill="#ef4444" />
+          <text x="80" y="38" textAnchor="middle" fill="#fecaca" fontSize="10.5" fontWeight="bold">REC 00:05</text>
+          <text x="80" y="52" textAnchor="middle" fill="#94a3b8" fontSize="8.5">台語 / Family</text>
+          <rect x="24" y="62" width="82" height="16" rx="5" fill="#064e3b" />
+          <text x="65" y="73" textAnchor="middle" fill="#a7f3d0" fontSize="8.5" fontWeight="bold">🎙️ 錄製聲音</text>
+
+          {/* Right card: Upload file */}
+          <rect x="124" y="14" width="102" height="72" rx="10" fill="#132238" stroke="#f59e0b" strokeWidth="1.4" />
+          <rect x="132" y="25" width="86" height="24" rx="6" fill="#1e293b" stroke="#fbbf24" strokeWidth="1" />
+          <text x="175" y="41" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontWeight="bold">📁 .MP3 / WAV</text>
+          <rect x="134" y="62" width="82" height="16" rx="5" fill="#78350f" />
+          <text x="175" y="73" textAnchor="middle" fill="#fef3c7" fontSize="8.5" fontWeight="bold">📤 上傳音檔</text>
+
+          {/* Bottom priority bar */}
+          <rect x="14" y="96" width="212" height="38" rx="10" fill="#064e3b" fillOpacity="0.45" stroke="#10b981" strokeWidth="1.5" />
+          <text x="120" y="113" textAnchor="middle" fill="#6ee7b7" fontSize="10" fontWeight="bold">1️⃣ LOCAL CUSTOM VOICE FIRST</text>
+          <text x="120" y="126" textAnchor="middle" fill="#cbd5e1" fontSize="8.5">IndexedDB Local-Only · Zero API Key Needed</text>
+        </svg>
+      );
+
+    case 5:
+      // Reminder Volume Control illustration
+      return (
+        <svg
+          viewBox="0 0 240 148"
+          className="w-full h-36 sm:h-40 rounded-2xl bg-slate-950 border border-amber-500/35 p-2 shadow-inner"
+          aria-hidden="true"
+        >
+          {/* Volume header + badge */}
+          <rect x="14" y="14" width="212" height="84" rx="12" fill="#132238" stroke="#475569" strokeWidth="1.2" />
+          <text x="64" y="34" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="bold">🔊 VOLUME</text>
+          <rect x="168" y="21" width="46" height="19" rx="6" fill="#78350f" stroke="#f59e0b" strokeWidth="1" />
+          <text x="191" y="34" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="bold" fontFamily="monospace">80%</text>
+
+          {/* Slider track + thumb */}
+          <rect x="26" y="48" width="188" height="8" rx="4" fill="#334155" />
+          <rect x="26" y="48" width="144" height="8" rx="4" fill="#f59e0b" />
+          <circle cx="170" cy="52" r="9" fill="#fbbf24" stroke="#ffffff" strokeWidth="2" />
+
+          {/* Preset pills */}
+          <rect x="24" y="68" width="42" height="20" rx="5" fill="#1e293b" stroke="#475569" strokeWidth="1" />
+          <text x="45" y="81" textAnchor="middle" fill="#cbd5e1" fontSize="9">25%</text>
+          <rect x="72" y="68" width="42" height="20" rx="5" fill="#1e293b" stroke="#475569" strokeWidth="1" />
+          <text x="93" y="81" textAnchor="middle" fill="#cbd5e1" fontSize="9">50%</text>
+          <rect x="120" y="68" width="44" height="20" rx="5" fill="#d97706" />
+          <text x="142" y="81" textAnchor="middle" fill="#ffffff" fontSize="9" fontWeight="bold">80%</text>
+          <rect x="170" y="68" width="46" height="20" rx="5" fill="#1e293b" stroke="#475569" strokeWidth="1" />
+          <text x="193" y="81" textAnchor="middle" fill="#cbd5e1" fontSize="9">100%</text>
+
+          {/* Bottom preview CTA */}
+          <rect x="14" y="106" width="212" height="28" rx="9" fill="#78350f" fillOpacity="0.65" stroke="#f59e0b" strokeWidth="1.2" />
+          <text x="120" y="124" textAnchor="middle" fill="#fef3c7" fontSize="10" fontWeight="bold">🔊 Chime + Voice Preview · Min 10% Safety</text>
+        </svg>
+      );
+
+    case 6:
       // 5 Languages & Local-only Key Privacy illustration
       return (
         <svg
