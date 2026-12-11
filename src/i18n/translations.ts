@@ -271,7 +271,7 @@ export interface TranslationBundle {
 
 export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
   'zh-TW': {
-    defaultAppName: '煮食看火守護',
+    defaultAppName: '煮食提醒小幫手',
     presets: {
       soup: '煮湯 / 熱菜',
       stew: '燉煮 / 滷味',
@@ -327,7 +327,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
     },
     guide: {
       title: '圖文操作說明',
-      subtitle: '專為長輩與家人設計，三步驟輕鬆開始看火守護',
+      subtitle: '專為長輩與家人設計，三步驟輕鬆使用煮食提醒小幫手',
       closeAria: '關閉操作說明',
       closeBtn: '我知道了，開始使用',
       steps: [
@@ -562,7 +562,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
       gpsDriftCleared: (threshold) => `已排除 GPS 訊號飄移，持續守護中（移動 ≥ ${threshold}m 觸發）`,
       gpsGuardActive: (dist, threshold) => `📍 目前距基準點約 ${dist}m（門檻 ${threshold}m · 防飄移運作中）`,
       dismissedByVoice: (spoken) => `✅ 已聽見「${spoken || '關火指令'}」，透過語音確認關閉瓦斯爐並解除守護～端鍋時記得小心燙！`,
-      dismissedByButton: '✅ 已確認關閉瓦斯爐，居家看火守護已安全解除！',
+      dismissedByButton: '✅ 已確認關閉瓦斯爐，煮食提醒已安全解除！',
       liveNeedKey: '請先輸入 Gemini API Key',
       liveSuccess: (keyTag, model) => `Live API 連線成功！${keyTag}(${model})`,
       liveFallbackFound: (model, reason, keyTag, fallback) =>
@@ -589,7 +589,7 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationBundle> = {
         `${greeting}溫馨提醒你，廚房的${taskLabel}還在加熱中，記得偶爾看一眼火候跟水量喔！`,
       midwayFallbackText: (greeting, taskLabel, mins) =>
         `${greeting}溫馨提醒，目前${taskLabel}已經煮 ${mins} 分鐘了，記得偶爾看一眼火候喔。`,
-      dismissScript: (greeting) => `${greeting}好的，已經幫你解除看火守護囉，端鍋子的時候記得小心燙喔！`,
+      dismissScript: (greeting) => `${greeting}好的，已經幫你解除煮食提醒囉，端鍋子的時候記得小心燙喔！`,
       previewScript: (greeting) => `${greeting}哈囉！廚房看火交給我幫你一起留意，時間到我會用這個聲音溫柔叫你喔！`,
     },
   },
