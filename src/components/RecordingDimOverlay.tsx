@@ -120,9 +120,9 @@ const RecordingDimOverlay: React.FC<RecordingDimOverlayProps> = ({
           wakeFromDim();
         }
       }}
-      className="fixed inset-0 z-[9999] bg-black/82 backdrop-blur-[1px] flex flex-col items-center justify-center px-6 text-center select-none cursor-pointer animate-fade-in"
+      className="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center px-6 text-center select-none cursor-pointer animate-fade-in"
     >
-      <div className="max-w-md w-full space-y-5 pointer-events-none opacity-40 brightness-90">
+      <div className="max-w-md w-full space-y-5 pointer-events-none opacity-35 brightness-90">
         {variant === 'cooking' ? (
           <div className="flex flex-col items-center gap-4">
             <CookingFlameAnimation size="xl" />
