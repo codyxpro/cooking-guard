@@ -2,7 +2,7 @@
 
 > **繁體中文說明** | **[English Guide](#english-guide)**
 
-專為**長輩與居家廚房**設計的輕量化 PWA 看火提醒工具。採用「長輩極簡大字使用介面」與「家屬系統設定介面」分離設計，免費開源分享、不須註冊帳號、免後端伺服器，打開手機或電腦瀏覽器即可使用，亦可加入手機主畫面（PWA）單獨運作。
+專為**長輩與居家廚房**設計的輕量化 PWA 看火提醒工具。採用「**長輩極簡大字使用介面**」與「**家屬系統設定介面**」分離設計，支援 **5 國語言介面與語音同步**、動態瓦斯爐開火動畫與約 30% 低亮度省電暗屏。免費開源分享、不須註冊帳號、免後端伺服器，打開手機或電腦瀏覽器即可使用，亦可加入手機主畫面（PWA）單獨運作。
 
 > ⚠️ **居家安全重要提醒（僅作輔助第二道防線）**：瀏覽器在按下電源鍵鎖屏或切換其他 App 時，可能會暫停倒數計時或 GPS 定位；瓦斯安全務必仍以**爐具自動熄火裝置、煙霧／瓦斯偵測器或實體定時器**為主。
 
@@ -15,31 +15,32 @@
    - 您填入的 Gemini API Key、提醒稱呼與個人偏好設定，**僅儲存在您自己手機／電腦瀏覽器的本機空間（`localStorage`）**，**絕對不會回傳給開發者或任何第三方伺服器**。
    - 當啟用 AI 語音時，語音合成文字會由您的瀏覽器直接傳送至 Google 官方 Gemini API（適用 Google 官方服務條款與隱私權政策），產生的語音則快取於您的瀏覽器本機（`IndexedDB`）以減少重複呼叫。
 2. **完全支援免費版 Gemini API Key（免付費也能體驗 30 款真人聲線）**：
-   - 可前往 [Google AI Studio](https://aistudio.google.com/) 免費申請一組 **Gemini API Key** 填入本工具的 `⚙️ 設定` 中即可啟用 **30 款 Gemini AI 真人語音**。
+   - 可前往 [Google AI Studio](https://aistudio.google.com/) 免費申請一組 **Gemini API Key** 填入本工具的 `⚙️ 設定` 中，即可啟用 **30 款 Gemini AI 真人語音**。
    - 支援一次貼上多組免費 API Key（以逗號或換行分隔），當其中一組達到頻率限制或異常時會自動輪替備援。
 3. **不填 API Key 也能正常防護**：
-   - 若不想申請 Key，免填任何金鑰即可直接使用「**列車風格三連提示音＋瀏覽器中文語音**」雙重防護。
+   - 若不想申請 Key，免填任何金鑰即可直接使用「**列車風格三連提示音＋系統自然語音**」雙重防護。
 
 ---
 
-## ✨ 核心功能（中文版）
+## ✨ 最新功能與亮點（中文版）
 
-- **多國語言介面與語音同步（5 語系支援）**：
-  - 於 `⚙️ 設定` 最上方支援切換 **繁體中文、English、日本語、Bahasa Indonesia、Tiếng Việt**（初次開啟自動偵測瀏覽器語系），介面文字、預設料理名稱、語音播報台詞與語音解除關鍵字同步切換，方便跨國分享與外籍看護協助照護。
-- **長輩友善使用介面 × 家屬設定分離**：
-  - **使用介面**：大字體、高對比、免打字的三步驟單頁流程（選料理 → 調整煮食時間 → 按下大按鈕開始看火）。
-  - **家屬設定介面**：點擊右上角 `⚙️ 設定` 即可進入獨立設定頁調整進階選項，避免長輩日常操作誤觸；支援「標準大字」與「特大護眼字體」切換。
-- **動態瓦斯爐開火動畫 & 約 30% 低亮度省電暗屏**：
-  - 倒數期間即時顯示動態瓦斯爐開火動畫與超大剩餘時間。
-  - 支援自動延遲（`5秒 / 10秒 / 30秒 / 關閉`）或手動點擊 `🌙 螢幕變暗`，以純黑底色搭配約 30% 低眩光亮度顯示倒數與爐火，並啟用螢幕防休眠（Wake Lock）；輕觸螢幕任意處即可恢復正常亮度（且不會誤觸底層按鈕）。
-- **雙重提示音＋人聲守護 & 完整播畢再循環**：
+- **🌐 5 國語言介面、語音播報與聲控全同步**：
+  - 支援 **繁體中文（`zh-TW`）**、**English（`en`）**、**日本語（`ja`）**、**Bahasa Indonesia（`id`）**、**Tiếng Việt（`vi`）**，初次開啟依瀏覽器語系自動判斷，並可於 `⚙️ 設定` 最上方一鍵切換。
+  - 切換語系時，介面文案、未自訂改名的預設料理卡片、系統／AI 語音播報台詞、以及語音聲控解除關鍵字皆同步切換，無論國際分享或家中外籍看護協助照護都順手好用。
+- **👵 長輩友善單頁使用介面 × 家屬獨立設定頁**：
+  - **使用介面**：手機單頁免滑動設計，大字體、高對比、免叫出小鍵盤的三步驟流程（選料理 → `減 1 分`／`加 1 分` 調整時間 → 按下含動態瓦斯爐的大按鈕開始看火）。
+  - **家屬設定介面**：點擊頂部固定顯示的 `⚙️ 設定` 進入獨立設定頁，避免長輩日常操作誤觸進階開關；支援「標準大字」與「特大護眼字體」切換。
+- **🔥 動態瓦斯爐開火動畫 & 約 30% 低亮度省電暗屏**：
+  - 開始按鈕與倒數畫面即時呈現生動的瓦斯爐開火動畫（藍火＋暖橘焰尖），狀態一目了然。
+  - 支援自動延遲（`5秒 / 10秒 / 30秒 / 關閉`）或手動點擊 `🌙 螢幕變暗`，以純黑底色搭配約 30% 低眩光亮度顯示倒數與爐火，並啟用防休眠（Wake Lock）；喚醒遮罩可完整吸收點擊，不重影也不會誤觸底層按鈕。
+- **🔔 雙重提示音＋人聲守護 & 完整播畢再循環**：
   - 到時或異常移動時，先響起清脆的列車風格三連提示音，接著播報語音提醒（可自訂稱呼如 `媽媽`、`阿嬤`）。
   - 警報循環會等**整段語音完全唸完後再靜音間隔 2.2 秒**才進入下一輪，絕不截斷語音。
-- **GPS 離家移動警示（2.5 秒防飄移複測）**：
+- **📍 GPS 離家移動警示（2.5 秒防飄移複測）**：
   - 開火時記錄高精 GPS 基準點，提供 `50m`／`80m`／`150m` 三段距離門檻；超出門檻並經 **2.5 秒複測確認**非訊號飄移後立即響起緊急警報。
-- **中途溫馨關切 & 免動手語音解除**：
+- **🎙️ 中途溫馨關切 & 免動手多語聲控解除**：
   - 預設每 `1 分鐘` 輕聲口頭提醒查看火候水量（可自訂 `1～60 分鐘` 或關閉）。
-  - 濕手不需碰螢幕，直接說出「**我關火了**」、「**已關火**」、「**煮好了**」或「**解除警報**」即可停止提醒（內建播報回音過濾）。
+  - 濕手不需碰螢幕，直接以目前語言說出關火指令（如中文「**我關火了**」／「**解除警報**」、英文 `Stove off`、日文 `火を止めた` 等）即可停止提醒（內建防自播回音過濾）。
 
 ---
 
@@ -56,10 +57,11 @@
    - 若還需繼續加熱，點選 **「⏱️ ＋5 分鐘」** 即可延長時間。
 
 ### 二、家屬／進階設定（點擊右上角 `⚙️ 設定`）
-- **提醒人聲與 AI 語音**：貼上免費或付費 Gemini API Key（僅存於本機瀏覽器）、挑選 30 款 AI 人聲、設定提醒稱呼，並可測試連線與試聽。
-- **料理情境自訂**：修改 4 張料理卡片的名稱與預設分鐘數。
-- **安全防護規則**：設定離家移動門檻（`50m / 80m / 150m`）、中途關切間隔、語音聲控解除開關，以及自動省電暗屏秒數。
-- **外觀與字體**：自訂 App 標題、切換深色護眼／亮色清晰模式，以及標準大字／特大護眼字體。
+- **🌐 介面與語音語言**：於繁體中文、English、日本語、Bahasa Indonesia、Tiếng Việt 之間一鍵切換。
+- **🗣️ 提醒人聲與 AI 語音**：貼上免費或付費 Gemini API Key（僅存於本機瀏覽器）、挑選 30 款 AI 人聲、設定提醒稱呼，並可測試連線與試聽。
+- **🍲 料理情境自訂**：修改 4 張料理卡片的名稱與預設分鐘數（或一鍵重設為預設值）。
+- **🛡️ 安全防護規則**：設定離家移動門檻（`50m / 80m / 150m`）、中途關切間隔、語音聲控解除開關，以及自動省電暗屏秒數。
+- **🎨 外觀與字體**：自訂 App 標題、切換深色護眼／亮色清晰模式，以及標準大字／特大護眼字體。
 
 *(提示：GPS 定位、語音辨識與螢幕防休眠功能，需於 `https://` 網址或 `http://localhost` 環境下才可獲瀏覽器完整授權。)*
 
@@ -76,6 +78,15 @@ npm run preview # 預覽建置成果
 
 ---
 
+## 🤝 衍生開發與創意署名
+
+本專案秉持免費開源與分享的精神釋出；若這個工具帶給您新的靈感，或您參考本系統進行二次開發、延伸創意與新增功能，誠摯歡迎您在專案說明中標註出處並附上連結，給原創作者一份支持與鼓勵：
+
+> **創意及參考來自 Cody 老爹**  
+> 👉 https://github.com/codyxpro/cooking-guard
+
+---
+
 ## ⚖️ 開源授權與免責聲明
 
 - 本專案依 [MIT License](./LICENSE) 免費開源分享（**依現狀「AS IS」提供，不附帶任何明示或默示擔保**）。
@@ -87,7 +98,7 @@ npm run preview # 預覽建置成果
 
 # 🔥 Cooking Guard (English Guide)
 
-A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed to remind users to check or turn off the stove. It cleanly separates the large-print daily interface from the family configuration page, requires no sign-up or backend server, and can be installed directly onto a phone's home screen.
+A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed to remind users to check or turn off the stove. It separates the single-screen, large-print daily interface from the family configuration page, supports **5 synchronized languages (UI, voice alerts, and speech recognition)**, features an **animated gas stove**, and offers a **~30% brightness dim mode**. Free, open-source, no account sign-up, and no backend server required.
 
 > ⚠️ **Safety Notice (Secondary Aid Only)**: Locking the phone screen or switching apps may pause browser timers and GPS tracking. Always rely primarily on physical stove auto-shutoff devices, smoke/gas detectors, or dedicated hardware timers.
 
@@ -100,40 +111,41 @@ A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed 
    - Your Gemini API Key, custom greeting name, and preferences are stored **solely in your own browser's local storage (`localStorage`)** and are **never transmitted to the developer or any third party**.
    - When AI voices are used, speech-synthesis requests go directly from your browser to Google's official Gemini API (subject to Google's Terms of Service and Privacy Policy), and generated clips are cached locally in your browser (`IndexedDB`) to save quota.
 2. **Works Great with a Free Gemini API Key**:
-   - You can obtain a **free-tier Gemini API Key** from [Google AI Studio](https://aistudio.google.com/) and paste it into `⚙️ 設定` (Settings) to unlock **30 natural Gemini AI voices**.
+   - Obtain a **free-tier Gemini API Key** from [Google AI Studio](https://aistudio.google.com/) and paste it into `⚙️ Settings` to unlock **30 natural Gemini AI voices**.
    - Supports pasting multiple keys (separated by commas or newlines) for automatic fallback rotation.
 3. **Also Works With Zero API Key**:
-   - If you prefer not to use an API Key, Cooking Guard works immediately out of the box with its built-in **train-style 3-phrase chime + browser Chinese speech synthesis**.
+   - Without an API Key, Cooking Guard works immediately out of the box with its built-in **train-style 3-phrase chime + browser system speech synthesis**.
 
 ---
 
 ## ✨ Key Features
 
-- **5-Language Support (UI + Voice + Speech Recognition)**:
-  - Switch between **Traditional Chinese (`zh-TW`), English (`en`), Japanese (`ja`), Indonesian (`id`), and Vietnamese (`vi`)** inside `⚙️ 設定` (auto-detected on first visit). Synchronizes UI text, default dish presets, spoken reminders, and voice-dismiss keywords.
-- **Elder-Friendly UI & Separated Family Settings**:
-  - **User View**: Large typography, high contrast, and a single-screen 3-step flow (`Choose Dish` → `Adjust Time` → `Start Guard`) without needing a tiny on-screen keyboard.
-  - **Family Settings View (`⚙️ 設定`)**: Dedicated settings page so seniors won't accidentally change advanced options; supports `Large` and `Extra-Large` text modes.
-- **Animated Gas Stove & ~30% Brightness Dim Mode**:
-  - Shows a live animated gas stove burner during countdown.
-  - Supports automatic (`5s / 10s / 30s / off`) or manual (`🌙 螢幕變暗`) dimming to a pure black backdrop with ~30% HUD brightness plus Wake Lock protection; tapping anywhere wakes the screen without triggering buttons underneath.
-- **Non-Overlapping Chime + Voice Alerts**:
+- **🌐 5-Language Support (UI + Voice Alerts + Speech Recognition)**:
+  - Auto-detects browser language on first visit and switches cleanly inside `⚙️ Settings` between **繁體中文 (`zh-TW`)**, **English (`en`)**, **日本語 (`ja`)**, **Bahasa Indonesia (`id`)**, and **Tiếng Việt (`vi`)**.
+  - Synchronizes UI labels, unmodified default dish presets, AI/system voice scripts, and hands-free voice-dismiss keywords—ideal for both international sharing and multilingual family caregivers.
+- **👵 Elder-Friendly Single-Screen UI & Separated Family Settings**:
+  - **User View**: Fits cleanly on one mobile screen without scrolling—large typography, high contrast, and a 3-step tap flow (`Choose Dish` → `Adjust Time` → `Start Guard`) with zero tiny numeric typing.
+  - **Family Settings View (`⚙️ Settings`)**: Dedicated settings page accessed from the always-visible pinned header so seniors won't accidentally change advanced options; supports `Large` and `Extra-Large` text sizes.
+- **🔥 Animated Gas Stove & ~30% Brightness Dim Mode**:
+  - Displays a live animated gas stove burner on both the Start button and the countdown screen.
+  - Supports automatic (`5s / 10s / 30s / off`) or manual (`🌙 Dim Screen`) dimming to a pure black backdrop with ~30% HUD brightness plus Wake Lock protection; tapping anywhere wakes the screen cleanly with zero ghosting or accidental button clicks underneath.
+- **🔔 Non-Overlapping Chime + Voice Loop**:
   - Waits for the entire spoken reminder to finish plus a 2.2-second quiet gap before repeating the next chime cycle, ensuring voice alerts are never cut off mid-sentence.
-- **GPS Leave-Home Alert**:
+- **📍 GPS Leave-Home Alert**:
   - Anchors high-accuracy GPS at start with `50m` / `80m` / `150m` thresholds and a **2.5-second anti-drift re-verification** before sounding the alarm.
-- **Midway Check-In & Hands-Free Voice Dismiss**:
+- **🎙️ Midway Check-In & Multilingual Hands-Free Voice Dismiss**:
   - Periodic gentle check-in reminders (configurable `1–60` minutes).
-  - Hands-free `zh-TW` voice dismissal (e.g., `"我關火了"`, `"煮好了"`, `"解除警報"`) with built-in echo filtering.
+  - Hands-free voice dismissal in the active language (e.g., `"Stove off"`, `"我關火了"`, `"火を止めた"`, `"Kompor mati"`, `"Đã tắt bếp"`) with built-in echo filtering.
 
 ---
 
 ## 📖 Quick Usage Guide
 
-1. **Choose Task**: Tap one of the 4 preset cooking cards (`煮湯 / 熱菜`, `燉煮 / 滷味`, `燒開水`, `煎煮 / 炒菜`).
-2. **Adjust Duration**: Use **`減 1 分` / `加 1 分`** or quick preset pills (`5 / 10 / 15 / 30 分鐘`) between `1` and `180` minutes.
-3. **Start Guard**: Optionally tap **🔊 先聽看看提醒聲音** to test volume, then tap the large **開始看火提醒** button.
-4. **Stop or Extend**: Once the stove is off, tap **✅ 我關火了（停止提醒）** (or say `"我關火了"`), or tap **⏱️ ＋5 分鐘** to extend cooking time.
-5. **Family Configuration**: Tap **`⚙️ 設定`** in the top-right corner to add a free or paid Gemini API Key (stored locally on your device only), pick from 30 AI voices, set a greeting name, customize task presets, configure GPS sensitivity, and adjust display preferences.
+1. **Choose Task**: Tap one of the 4 preset cooking cards (e.g., `Soup / Reheat`, `Stew / Braise`, `Boil Water`, `Pan-Fry / Stir-Fry`).
+2. **Adjust Duration**: Use **`- 1 min` / `+ 1 min`** or quick preset buttons (`5 / 10 / 15 / 30 min`) between `1` and `180` minutes.
+3. **Start Guard**: Optionally tap **🔊 Test Reminder Sound** to check volume, then tap the large **Start Stove Guard** button.
+4. **Stop or Extend**: Once the stove is off, tap **✅ Stove Is Off (Stop Alert)** (or speak the voice-dismiss phrase), or tap **⏱️ + 5 min** to extend cooking time.
+5. **Family Configuration**: Tap **`⚙️ Settings`** in the top-right corner to switch languages, add a free or paid Gemini API Key (stored locally on your device only), pick from 30 AI voices, set a greeting name, customize task presets, configure GPS sensitivity, and adjust theme/font size.
 
 > Note: Browser Geolocation, Web Speech Recognition, and Screen Wake Lock require HTTPS (or `http://localhost`).
 
@@ -147,6 +159,15 @@ npm run dev     # Start Vite dev server (port 3001)
 npm run build   # Build production bundle to dist/
 npm run preview # Preview production build
 ```
+
+---
+
+## 🤝 Inspiration & Attribution
+
+This project is shared freely to help families and inspire fellow builders. If this system sparks new ideas or you build derivatives, forks, or additional features upon it, we warmly appreciate a credit in your documentation with a link back:
+
+> **Idea & reference from Cody 老爹 (Daddy Cody)**  
+> 👉 https://github.com/codyxpro/cooking-guard
 
 ---
 
