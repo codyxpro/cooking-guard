@@ -24,6 +24,8 @@
 
 ## ✨ 核心功能（中文版）
 
+- **多國語言介面與語音同步（5 語系支援）**：
+  - 於 `⚙️ 設定` 最上方支援切換 **繁體中文、English、日本語、Bahasa Indonesia、Tiếng Việt**（初次開啟自動偵測瀏覽器語系），介面文字、預設料理名稱、語音播報台詞與語音解除關鍵字同步切換，方便跨國分享與外籍看護協助照護。
 - **長輩友善使用介面 × 家屬設定分離**：
   - **使用介面**：大字體、高對比、免打字的三步驟單頁流程（選料理 → 調整煮食時間 → 按下大按鈕開始看火）。
   - **家屬設定介面**：點擊右上角 `⚙️ 設定` 即可進入獨立設定頁調整進階選項，避免長輩日常操作誤觸；支援「標準大字」與「特大護眼字體」切換。
@@ -107,6 +109,8 @@ A lightweight, elder-friendly kitchen safety Progressive Web App (PWA) designed 
 
 ## ✨ Key Features
 
+- **5-Language Support (UI + Voice + Speech Recognition)**:
+  - Switch between **Traditional Chinese (`zh-TW`), English (`en`), Japanese (`ja`), Indonesian (`id`), and Vietnamese (`vi`)** inside `⚙️ 設定` (auto-detected on first visit). Synchronizes UI text, default dish presets, spoken reminders, and voice-dismiss keywords.
 - **Elder-Friendly UI & Separated Family Settings**:
   - **User View**: Large typography, high contrast, and a single-screen 3-step flow (`Choose Dish` → `Adjust Time` → `Start Guard`) without needing a tiny on-screen keyboard.
   - **Family Settings View (`⚙️ 設定`)**: Dedicated settings page so seniors won't accidentally change advanced options; supports `Large` and `Extra-Large` text modes.
